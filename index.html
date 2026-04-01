@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Triathlon Calculator Suite — pain-caves.com</title>
+<meta name="description" content="Free triathlon calculators built on peer-reviewed exercise science. Race pace targets, gear upgrade savings, weather adjustments, and more.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#003B5C;--blue:#00A3E0;--red:#E4002B;--light-bg:#f0f4f7;
+  --white:#fff;--text:#1a2633;--muted:#5a6a78;--subtle:#8a9aaa;
+  --border:#dde5ed;
+}
+body{font-family:'Source Sans 3',sans-serif;background:var(--light-bg);color:var(--text);min-height:100vh;font-size:16px;line-height:1.6}
+
+.site-header{background:var(--navy);padding:0}
+.header-inner{max-width:860px;margin:0 auto;padding:24px 24px 0}
+.header-top{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.logo-mark{width:44px;height:44px;background:var(--blue);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-mark svg{width:28px;height:28px;fill:#fff}
+.header-text h1{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;color:#fff;letter-spacing:1.5px;text-transform:uppercase;line-height:1}
+.header-text p{font-family:'Barlow Condensed',sans-serif;font-size:13px;color:#7fb8d8;letter-spacing:2px;text-transform:uppercase;margin-top:3px}
+.stripe-bar{height:7px;display:flex}
+.stripe-bar span:nth-child(1){flex:2;background:var(--red)}
+.stripe-bar span:nth-child(2){flex:1;background:#fff}
+.stripe-bar span:nth-child(3){flex:2;background:var(--blue)}
+
+.main{max-width:860px;margin:0 auto;padding:40px 16px 80px}
+
+.hero{text-align:center;margin-bottom:48px}
+.hero h2{font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--navy);margin-bottom:12px}
+.hero p{font-size:16px;color:var(--muted);max-width:560px;margin:0 auto;line-height:1.7}
+
+.tools-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:40px}
+.tool-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:24px;text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:border-color .15s,box-shadow .15s}
+.tool-card:hover{border-color:var(--blue);box-shadow:0 4px 16px rgba(0,59,92,.08)}
+.tool-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;flex-shrink:0}
+.tool-card h3{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--navy);margin-bottom:6px;line-height:1.1}
+.tool-card p{font-size:14px;color:var(--muted);line-height:1.6;flex:1}
+.tool-tag-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.tool-tag{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;padding:3px 9px;border-radius:4px;background:var(--light-bg);color:var(--muted)}
+.tool-cta{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--blue);margin-top:16px;display:flex;align-items:center;gap:5px}
+
+.research-card{background:var(--navy);border-radius:12px;padding:24px;display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:40px}
+.research-card-text h3{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#fff;margin-bottom:6px}
+.research-card-text p{font-size:14px;color:#7fb8d8;line-height:1.5;max-width:480px}
+.research-card a{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#fff;background:var(--blue);padding:10px 20px;border-radius:6px;text-decoration:none;white-space:nowrap;transition:background .15s;flex-shrink:0}
+.research-card a:hover{background:#0090c8}
+
+.about{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:24px}
+.about h3{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--navy);margin-bottom:10px}
+.about p{font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:8px}
+.about p:last-child{margin-bottom:0}
+
+@media(max-width:600px){
+  .tools-grid{grid-template-columns:1fr}
+  .research-card{flex-direction:column}
+  .hero h2{font-size:24px}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-top">
+      <div class="logo-mark">
+        <svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="14" cy="14" r="12" fill="none" stroke="#fff" stroke-width="2"/>
+          <path d="M8 14a6 6 0 0 1 12 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="14" cy="14" r="2.5" fill="#fff"/>
+          <path d="M14 16.5v4" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          <path d="M11 20l3-3.5 3 3.5" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>
+      </div>
+      <div class="header-text">
+        <h1>Triathlon Calculator Suite</h1>
+        <p>pain-caves.com &nbsp;|&nbsp; Science-based tools for triathletes</p>
+      </div>
+    </div>
+  </div>
+  <div class="stripe-bar"><span></span><span></span><span></span></div>
+</header>
+
+<main class="main">
+
+  <div class="hero">
+    <h2>Free tools built on real research</h2>
+    <p>Every number is traceable to peer-reviewed exercise science. No guesswork, no generic pace charts — just physics, physiology, and published data.</p>
+  </div>
+
+  <div class="tools-grid">
+
+    <a href="pace-calculator.html" class="tool-card">
+      <div class="tool-icon" style="background:#e6f4fb">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+          <circle cx="11" cy="11" r="9" stroke="#00A3E0" stroke-width="1.5"/>
+          <path d="M7 11a4 4 0 0 1 8 0" stroke="#00A3E0" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="11" cy="11" r="2" fill="#00A3E0"/>
+        </svg>
+      </div>
+      <h3>Race Pace Calculator</h3>
+      <p>Enter your CSS, FTP, and threshold pace. Get target swim, bike, and run paces for Sprint, Olympic, 70.3, and Ironman — grounded in intensity factor research and race-specific fatigue models.</p>
+      <div class="tool-tag-row">
+        <span class="tool-tag">CSS</span>
+        <span class="tool-tag">FTP</span>
+        <span class="tool-tag">Threshold Pace</span>
+        <span class="tool-tag">HR Zones</span>
+        <span class="tool-tag">Custom Distance</span>
+      </div>
+      <div class="tool-cta">Open calculator &rarr;</div>
+    </a>
+
+    <a href="pace-calculator.html#gear" class="tool-card">
+      <div class="tool-icon" style="background:#fff0f0">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+          <path d="M3 18l4-9 4 5.5 2.5-3.5L17 18" stroke="#E4002B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="17" cy="6" r="2.5" stroke="#E4002B" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <h3>Gear Savings Calculator</h3>
+      <p>See exactly how much time an aero helmet, deep wheels, or carbon-plated shoes would save across every race distance. Includes a marginal gains checklist and watt-equivalent for each upgrade.</p>
+      <div class="tool-tag-row">
+        <span class="tool-tag">Aero Gains</span>
+        <span class="tool-tag">CdA</span>
+        <span class="tool-tag">Super Shoes</span>
+        <span class="tool-tag">Watt Equivalent</span>
+      </div>
+      <div class="tool-cta">Open calculator &rarr;</div>
+    </a>
+
+    <a href="pace-calculator.html#weather" class="tool-card">
+      <div class="tool-icon" style="background:#fff4e5">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+          <circle cx="11" cy="11" r="4" stroke="#c07820" stroke-width="1.5"/>
+          <path d="M11 2v2M11 18v2M2 11h2M18 11h2M4.93 4.93l1.41 1.41M15.66 15.66l1.41 1.41M4.93 17.07l1.41-1.41M15.66 6.34l1.41-1.41" stroke="#c07820" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h3>Weather Adjustment</h3>
+      <p>Enter the day's forecasted high and race start time. A sinusoidal temperature curve calculates actual segment temps — the run in a 85°F forecast feels very different for a sprint vs. an Ironman.</p>
+      <div class="tool-tag-row">
+        <span class="tool-tag">Heat Model</span>
+        <span class="tool-tag">Temp Curve</span>
+        <span class="tool-tag">Duration-Scaled</span>
+        <span class="tool-tag">Bike + Run</span>
+      </div>
+      <div class="tool-cta">Open calculator &rarr;</div>
+    </a>
+
+    <a href="research.html" class="tool-card">
+      <div class="tool-icon" style="background:#eef3e8">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+          <path d="M4 4h14v14H4z" rx="2" stroke="#3a6a10" stroke-width="1.5"/>
+          <path d="M8 8h6M8 11h6M8 14h4" stroke="#3a6a10" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h3>Research &amp; Methodology</h3>
+      <p>Every formula, every threshold, every model explained in plain English — with full citations to the peer-reviewed papers behind them. 18 sources across swim, bike, run, heat, and aero science.</p>
+      <div class="tool-tag-row">
+        <span class="tool-tag">18 Papers</span>
+        <span class="tool-tag">Methodology</span>
+        <span class="tool-tag">Assumptions</span>
+        <span class="tool-tag">DOI Links</span>
+      </div>
+      <div class="tool-cta">View research &rarr;</div>
+    </a>
+
+  </div>
+
+  <div class="research-card">
+    <div class="research-card-text">
+      <h3>Built on peer-reviewed science</h3>
+      <p>Ely et al. (2007) on heat penalties. Vleck et al. (2006) on bike pacing and run degradation. Hoogkamer et al. (2018) on carbon plate economy. Parton &amp; Logan (1981) on daily temperature curves. The numbers aren't made up.</p>
+    </div>
+    <a href="research.html">View all citations &rarr;</a>
+  </div>
+
+  <div class="about">
+    <h3>About these tools</h3>
+    <p>Built by <a href="https://pain-caves.com" style="color:var(--blue)">pain-caves.com</a> for athletes who want to race smarter, not just harder. The pace calculator uses a Newton's method physics solver for bike speed, a CSS-based swim model, and distance-specific run multipliers derived from Daniels and Coggan's threshold frameworks.</p>
+    <p>The gear savings tool applies the same physics model to show time differences from CdA reductions — each upgrade's "watt equivalent" answers the question of how much harder you'd need to train to match the same gain. The weather tool models the full race day temperature arc, not a single static temperature, so the heat penalty is calculated for when you're actually running — not when the gun goes off.</p>
+    <p style="margin-top:10px;font-size:13px;color:var(--subtle)">These are planning tools, not medical devices. Individual physiology varies. Validate outputs against your own race history.</p>
+  </div>
+
+</main>
+
+</body>
+</html>

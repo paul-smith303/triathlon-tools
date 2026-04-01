@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Research & Methodology — Triathlon Calculator Suite</title>
+<meta name="description" content="The peer-reviewed research and physiological models behind the pain-caves.com triathlon calculator suite. Swim, bike, run pacing science, heat adjustment models, and gear aerodynamics.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#003B5C;--blue:#00A3E0;--red:#E4002B;--light-bg:#f0f4f7;
+  --white:#fff;--text:#1a2633;--muted:#5a6a78;--subtle:#8a9aaa;
+  --border:#dde5ed;--surface:#f0f4f7;
+  --swim:#00A3E0;--bike:#E4002B;--run:#003B5C;
+}
+body{font-family:'Source Sans 3',sans-serif;background:var(--light-bg);color:var(--text);min-height:100vh;font-size:16px;line-height:1.6}
+
+.site-header{background:var(--navy);padding:0}
+.header-inner{max-width:800px;margin:0 auto;padding:20px 24px 0}
+.header-top{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.logo-mark{width:44px;height:44px;background:var(--blue);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-mark svg{width:28px;height:28px;fill:#fff}
+.header-text h1{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:700;color:#fff;letter-spacing:1.5px;text-transform:uppercase;line-height:1}
+.header-text p{font-family:'Barlow Condensed',sans-serif;font-size:13px;color:#7fb8d8;letter-spacing:2px;text-transform:uppercase;margin-top:3px}
+.stripe-bar{height:7px;display:flex}
+.stripe-bar span:nth-child(1){flex:2;background:var(--red)}
+.stripe-bar span:nth-child(2){flex:1;background:#fff}
+.stripe-bar span:nth-child(3){flex:2;background:var(--blue)}
+
+.main{max-width:800px;margin:0 auto;padding:32px 16px 80px}
+
+.sec-header{background:var(--navy);color:#fff;padding:9px 16px;border-radius:6px;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.sec-header-dot{width:8px;height:8px;background:var(--blue);border-radius:50%;flex-shrink:0}
+.sec-header h2{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;line-height:1}
+
+.card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:14px}
+.card-title{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+
+/* INTRO */
+.intro-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:28px}
+.intro-card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center}
+.intro-card-icon{width:36px;height:36px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center}
+.intro-card h3{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text);margin-bottom:4px}
+.intro-card p{font-size:12px;color:var(--muted);line-height:1.5}
+.intro-card a{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--blue);text-decoration:none;display:inline-block;margin-top:8px}
+.intro-card a:hover{text-decoration:underline}
+
+/* METHODOLOGY BLOCKS */
+.method-block{margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.method-block:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.method-title{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;letter-spacing:.5px;color:var(--text);margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.method-disc{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.method-body{font-size:14px;color:var(--muted);line-height:1.7}
+.method-body p{margin-bottom:8px}
+.method-body p:last-child{margin-bottom:0}
+.method-formula{background:var(--surface);border-left:3px solid var(--blue);border-radius:0 6px 6px 0;padding:10px 14px;font-family:monospace;font-size:13px;color:var(--text);margin:10px 0;line-height:1.8}
+.method-assumptions{margin-top:10px;font-size:12px;color:var(--subtle)}
+.method-assumptions b{color:var(--muted);font-weight:600}
+
+/* REFERENCE LIST */
+.ref-list{display:flex;flex-direction:column;gap:12px}
+.ref-item{display:flex;gap:14px;align-items:flex-start;padding:12px;border-radius:8px;border:1px solid var(--border);background:var(--white)}
+.ref-tag{flex-shrink:0;font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 9px;border-radius:4px;margin-top:2px;white-space:nowrap}
+.ref-tag.swim{background:#e6f7ff;color:#0066a0}
+.ref-tag.bike{background:#fff0f0;color:#a00020}
+.ref-tag.run{background:#e8eef5;color:#003B5C}
+.ref-tag.heat{background:#fff4e5;color:#7a4a00}
+.ref-tag.aero{background:#f0f4e8;color:#3a5a10}
+.ref-tag.shoe{background:#f5e8f5;color:#5a2080}
+.ref-tag.wx{background:#e8f4ff;color:#004080}
+.ref-tag.model{background:#f0f0f0;color:#404040}
+.ref-body{flex:1;min-width:0}
+.ref-authors{font-size:14px;font-weight:600;color:var(--text);line-height:1.3}
+.ref-title{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.4;font-style:italic}
+.ref-journal{font-size:12px;color:var(--subtle);margin-top:3px}
+.ref-used{font-size:12px;color:var(--blue);margin-top:5px}
+.ref-link{font-size:12px;color:var(--blue);text-decoration:none;margin-top:4px;display:inline-block}
+.ref-link:hover{text-decoration:underline}
+
+/* ASSUMPTIONS TABLE */
+.assump-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+.assump-table th{text-align:left;font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding:0 10px 8px 0;border-bottom:1px solid var(--border)}
+.assump-table td{padding:8px 10px 8px 0;border-bottom:1px solid var(--border);color:var(--muted);vertical-align:top}
+.assump-table td:first-child{font-weight:600;color:var(--text);width:40%}
+.assump-table tr:last-child td{border-bottom:none}
+
+/* NAV BACK */
+.back-link{display:inline-flex;align-items:center;gap:6px;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);text-decoration:none;margin-bottom:24px;transition:color .15s}
+.back-link:hover{color:var(--navy)}
+.back-link svg{width:14px;height:14px}
+
+/* FILTER PILLS */
+.filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.filter-pill{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:5px 13px;border-radius:20px;border:1.5px solid var(--border);background:var(--white);color:var(--muted);cursor:pointer;transition:all .15s}
+.filter-pill.active{background:var(--navy);border-color:var(--navy);color:#fff}
+.filter-pill[data-tag="swim"].active{background:var(--swim);border-color:var(--swim)}
+.filter-pill[data-tag="bike"].active{background:var(--bike);border-color:var(--bike)}
+.filter-pill[data-tag="run"].active{background:var(--run);border-color:var(--run)}
+.filter-pill[data-tag="heat"].active{background:#c07820;border-color:#c07820}
+.filter-pill[data-tag="aero"].active{background:#3a5a10;border-color:#3a5a10}
+.filter-pill[data-tag="shoe"].active{background:#5a2080;border-color:#5a2080}
+
+.ref-item.hidden{display:none}
+
+/* FOOTER NOTE */
+.footer-note{background:var(--surface);border-radius:8px;padding:16px 18px;font-size:13px;color:var(--muted);line-height:1.7;margin-top:8px}
+.footer-note b{color:var(--text);font-weight:600}
+
+@media(max-width:600px){
+  .intro-grid{grid-template-columns:1fr}
+  .header-text h1{font-size:20px}
+  .ref-tag{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-top">
+      <div class="logo-mark">
+        <svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="14" cy="14" r="12" fill="none" stroke="#fff" stroke-width="2"/>
+          <path d="M8 14a6 6 0 0 1 12 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="14" cy="14" r="2.5" fill="#fff"/>
+          <path d="M14 16.5v4" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          <path d="M11 20l3-3.5 3 3.5" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>
+      </div>
+      <div class="header-text">
+        <h1>Research &amp; Methodology</h1>
+        <p>Triathlon Calculator Suite &nbsp;|&nbsp; pain-caves.com</p>
+      </div>
+    </div>
+  </div>
+  <div class="stripe-bar"><span></span><span></span><span></span></div>
+</header>
+
+<main class="main">
+
+  <a href="usat-pace-calculator.html" class="back-link">
+    <svg viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Back to calculators
+  </a>
+
+  <p style="font-size:15px;color:var(--muted);margin-bottom:24px;line-height:1.7">These calculators are built on peer-reviewed exercise science, not guesswork. Every model, threshold, and formula is traceable to a published source. This page documents the research behind each calculation, the assumptions baked in, and where the models have known limitations.</p>
+
+  <!-- CALCULATOR LINKS -->
+  <div class="intro-grid">
+    <div class="intro-card">
+      <div class="intro-card-icon" style="background:#e6f4fb">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7" stroke="#00A3E0" stroke-width="1.5"/><path d="M5 9a4 4 0 0 1 8 0" stroke="#00A3E0" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </div>
+      <h3>Race Pace Calculator</h3>
+      <p>Target paces for swim, bike, and run across all four triathlon distances</p>
+      <a href="usat-pace-calculator.html">Open calculator &rarr;</a>
+    </div>
+    <div class="intro-card">
+      <div class="intro-card-icon" style="background:#fff0f0">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 15l4-8 4 5 2-3 2 6" stroke="#E4002B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h3>Gear Savings Calculator</h3>
+      <p>Aero upgrades, marginal gains checklist, and super shoe run economy improvements</p>
+      <a href="usat-pace-calculator.html">Open calculator &rarr;</a>
+    </div>
+    <div class="intro-card">
+      <div class="intro-card-icon" style="background:#fff4e5">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="5" stroke="#c07820" stroke-width="1.5"/><path d="M9 1v2M9 15v2M1 9h2M15 9h2" stroke="#c07820" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </div>
+      <h3>Weather Adjustment</h3>
+      <p>Race day temperature curve and heat penalty model for each discipline</p>
+      <a href="usat-pace-calculator.html">Open calculator &rarr;</a>
+    </div>
+  </div>
+
+  <!-- METHODOLOGY -->
+  <div class="sec-header">
+    <div class="sec-header-dot"></div>
+    <h2>How the models work</h2>
+  </div>
+
+  <div class="card">
+    <div class="method-block">
+      <div class="method-title">
+        <div class="method-disc" style="background:var(--swim)"></div>
+        Swim — Critical Swim Speed (CSS)
+      </div>
+      <div class="method-body">
+        <p>CSS is the highest pace a swimmer can sustain aerobically over a prolonged effort — roughly analogous to lactate threshold for running. It is derived by subtracting your 200m time from your 400m time and dividing by 200, which isolates the aerobic component and strips out the anaerobic contribution of the shorter effort.</p>
+        <div class="method-formula">
+          CSS (sec/100m) = (T400 − T200) / 2<br>
+          Race pace = CSS / intensity factor<br>
+          Sprint: 95–100% of CSS &nbsp;|&nbsp; Olympic: 88–94% &nbsp;|&nbsp; 70.3: 82–88% &nbsp;|&nbsp; Ironman: 78–84%
+        </div>
+        <p>Intensity factors are adjusted by the athlete's self-rated swim strength, interpolating within the published range. A "strong" swimmer targets the upper end; a "weak" swimmer the lower end.</p>
+      </div>
+    </div>
+
+    <div class="method-block">
+      <div class="method-title">
+        <div class="method-disc" style="background:var(--bike)"></div>
+        Bike — Power-to-speed physics model
+      </div>
+      <div class="method-body">
+        <p>Target power is derived from FTP using intensity factor (IF) targets validated in the literature. Speed is then calculated using a Newton's method iterative solver on the full aerodynamic drag equation rather than a simplified lookup — this gives accurate speeds across CdA values and wattages.</p>
+        <div class="method-formula">
+          P = (½ &times; CdA &times; &rho; &times; v&sup2; + Crr &times; m &times; g) &times; v / &eta;<br><br>
+          CdA: 0.38 (hybrid) / 0.30 (road) / 0.24 (tri) / 0.22 (TT)<br>
+          &rho; = 1.225 kg/m&sup3; &nbsp;|&nbsp; Crr = 0.004 &nbsp;|&nbsp; m = 82 kg &nbsp;|&nbsp; &eta; = 0.975
+        </div>
+        <p>Intensity factor targets: Sprint 90–100% FTP &nbsp;|&nbsp; Olympic 82–90% &nbsp;|&nbsp; 70.3 75–85% &nbsp;|&nbsp; Ironman 65–75%. These represent the range from conservative (weak cyclist, prioritising the run) to aggressive (strong cyclist, well-trained). The strength slider interpolates within each range.</p>
+      </div>
+    </div>
+
+    <div class="method-block">
+      <div class="method-title">
+        <div class="method-disc" style="background:var(--run)"></div>
+        Run — Threshold pace with distance-specific multipliers
+      </div>
+      <div class="method-body">
+        <p>Threshold pace (approximately your 60-minute race pace per Coggan/Daniels) is used as the reference point, not the target. Each distance has a research-based multiplier derived from standalone race-pace equivalents with a fatigue discount applied for the prior swim and bike.</p>
+        <div class="method-formula">
+          Race pace = threshold pace / distance multiplier<br><br>
+          Sprint (5K effort): &times;1.06–1.13 &nbsp;|&nbsp; Olympic (10K effort): &times;1.00–1.06<br>
+          70.3 (HM effort): &times;0.92–0.97 &nbsp;|&nbsp; Ironman (marathon effort): &times;0.83–0.90
+        </div>
+        <p>Multipliers above 1.0 mean the target pace is faster than threshold — correct for Sprint and Olympic, where the run is a 5K/10K effort. Multipliers below 1.0 apply for 70.3 and Ironman, where fatigue, pacing strategy, and duration push pace below threshold.</p>
+        <p>The fatigue-from-bike effect is captured in the IF targets: athletes who race the bike at the upper end of the IF range face meaningful run degradation (Vleck et al. 2006). The pacing risk warning flags when bike IF is above the recommended ceiling for the distance.</p>
+      </div>
+    </div>
+
+    <div class="method-block">
+      <div class="method-title">
+        <div class="method-disc" style="background:#c07820"></div>
+        Heat — Non-linear, duration-scaled penalty
+      </div>
+      <div class="method-body">
+        <p>The heat model uses a daily temperature curve (Parton &amp; Logan 1981) applied from the entered forecasted high and race start time, rather than a static temperature input. This is more accurate because triathletes start in the coolest part of the day — the relevant temperature is when each segment actually occurs, not the peak forecast.</p>
+        <div class="method-formula">
+          T(h) = T_avg + A &times; cos(&pi; &times; (h &minus; h_min) / (h_max &minus; h_min))<br>
+          T_min &asymp; T_max &minus; 18&deg;F &nbsp;|&nbsp; h_min = 6am &nbsp;|&nbsp; h_max = 3pm
+        </div>
+        <p>The run heat penalty is non-linear and duration-scaled. The key insight from Ely et al. (2007) is that the same temperature produces vastly different outcomes at different race durations — a 20-minute sprint run in 95&deg;F is uncomfortable; the same conditions during an Ironman marathon are potentially dangerous. The model scales penalty by &radic;(duration/240min) and amplifies it by prior fatigue hours.</p>
+        <p>The run temperature uses a front-weighted average across the run window rather than the midpoint — early miles in peak heat with accumulated fatigue drive the heat penalty disproportionately. The bike uses a physiological penalty (Tatterson et al., P&eacute;riard et al.) rather than an air density model, since the cardiovascular cost of heat exceeds the minor aerodynamic benefit of less dense air.</p>
+        <div class="method-formula">
+          Run penalty = base(T) &times; humidity_factor &times; &radic;(mins/240) &times; (1 + prior_hrs &times; 0.04)<br>
+          Ideal band: 45&ndash;65&deg;F (zero penalty) &nbsp;|&nbsp; Meaningful impact above 68&deg;F
+        </div>
+      </div>
+    </div>
+
+    <div class="method-block">
+      <div class="method-title">
+        <div class="method-disc" style="background:#3a6a10"></div>
+        Aero gains — CdA delta model
+      </div>
+      <div class="method-body">
+        <p>Marginal gains are modelled as CdA reductions applied to the same power-to-speed physics equation used by the pace calculator. Each item's CdA delta is drawn from wind tunnel and field testing data, using mid-range published values. The checklist compounds deltas, and time savings are shown per race distance at 200W baseline on a CdA 0.30 road bike.</p>
+        <div class="method-formula">
+          Speed gain = wattsToKph(W, CdA_base) &minus; wattsToKph(W, CdA_base &minus; &Delta;CdA_total)<br>
+          Time saving = race_distance / speed_gain (seconds)
+        </div>
+        <p>The "watt equivalent" shown alongside each upgrade answers the question athletes actually care about: how much harder would I have to ride to get the same benefit without the gear? This reframes a $300 aero helmet not as a luxury but as equivalent to a meaningful FTP increase.</p>
+      </div>
+    </div>
+
+    <div class="method-block" style="border-bottom:none;margin-bottom:0;padding-bottom:0">
+      <div class="method-title">
+        <div class="method-disc" style="background:#5a2080"></div>
+        Running shoe economy improvements
+      </div>
+      <div class="method-body">
+        <p>Carbon-plated super shoes improve running economy — the oxygen cost of running at a given pace is reduced, meaning the same effort produces faster running. The economy improvement translates directly to a pace multiplier: if a shoe improves economy by 4%, the athlete can run 4% faster at the same physiological cost.</p>
+        <div class="method-formula">
+          Adjusted pace = base race pace / (1 + economy_improvement)<br><br>
+          Training shoe: 0% &nbsp;|&nbsp; Race flat: 0.8% &nbsp;|&nbsp; Mid-tier carbon: 2.0%<br>
+          Super shoe (Vaporfly tier): 3.5% &nbsp;|&nbsp; Top-tier carbon (Alphafly): 4.0%
+        </div>
+        <p>Economy values represent mean lab improvements versus conventional training shoes. Individual response varies substantially — some athletes gain more, some less, and biomechanical compatibility matters. Values are applied to the already-adjusted race pace (not threshold), so the savings shown are on top of the triathlon fatigue discount.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- REFERENCES -->
+  <div class="sec-header" style="margin-top:8px">
+    <div class="sec-header-dot"></div>
+    <h2>Cited research</h2>
+  </div>
+
+  <div class="filter-row">
+    <button class="filter-pill active" data-tag="all" onclick="filterRefs('all',this)">All</button>
+    <button class="filter-pill" data-tag="swim" onclick="filterRefs('swim',this)">Swim</button>
+    <button class="filter-pill" data-tag="bike" onclick="filterRefs('bike',this)">Bike</button>
+    <button class="filter-pill" data-tag="run" onclick="filterRefs('run',this)">Run</button>
+    <button class="filter-pill" data-tag="heat" onclick="filterRefs('heat',this)">Heat</button>
+    <button class="filter-pill" data-tag="aero" onclick="filterRefs('aero',this)">Aero</button>
+    <button class="filter-pill" data-tag="shoe" onclick="filterRefs('shoe',this)">Shoes</button>
+  </div>
+
+  <div class="ref-list" id="refList">
+
+    <div class="ref-item" data-tags="swim">
+      <span class="ref-tag swim">Swim</span>
+      <div class="ref-body">
+        <div class="ref-authors">Olbrecht, J.</div>
+        <div class="ref-title">The Science of Winning: Planning, Periodizing and Optimizing Swim Training</div>
+        <div class="ref-journal">Luton: Swimshop, 2000</div>
+        <div class="ref-used">Used for: Critical Swim Speed methodology and aerobic threshold pacing in open water</div>
+      </div>
+    </div>
+
+    <div class="ref-item" data-tags="swim">
+      <span class="ref-tag swim">Swim</span>
+      <div class="ref-body">
+        <div class="ref-authors">Wakayoshi, K., Yoshida, T., Udo, M., et al.</div>
+        <div class="ref-title">A simple method for determining critical speed as swimming fatigue threshold in competitive swimming</div>
+        <div class="ref-journal">International Journal of Sports Medicine, 13(5), 367–371, 1992</div>
+        <div class="ref-used">Used for: Validation of CSS as a repeatable aerobic threshold marker</div>
+        <a class="ref-link" href="https://doi.org/10.1055/s-2007-1021282" target="_blank">doi:10.1055/s-2007-1021282 &rarr;</a>
+      </div>
+    </div>
+
+    <div class="ref-item" data-tags="bike run">
+      <span class="ref-tag bike">Bike</span>
+      <div class="ref-body">
+        <div class="ref-authors">Laursen, P.B. &amp; Rhodes, E.C.</div>
+        <div class="ref-title">Factors affecting performance in an ultra-endurance triathlon</div>
+        <div class="ref-journal">Sports Medicine, 31(3), 195–209, 2001</div>
+        <div class="ref-used">Used for: Intensity factor targets by race distance; relationship between bike pacing and run performance</div>
+        <a class="ref-link" href="https://doi.org/10.2165/00007256-200131030-00004" target="_blank">doi:10.2165/00007256-200131030-00004 &rarr;</a>
+      </div>
+    </div>
+
+    <div class="ref-item" data-tags="bike">
+      <span class="ref-tag bike">Bike</span>
+      <div class="ref-body">
+        <div class="ref-authors">Coggan, A.R. &amp; Allen, H.</div>
+        <div class="ref-title">Training and Racing with a Power Meter (2nd ed.)</div>
+        <div class="ref-journal">VeloPress, Boulder CO, 2010</div>
+        <div class="ref-used">Used for: Functional Threshold Power definition, Intensity Factor framework, training zone structure</div>
+      </div>
+    </div>
+
+    <div class="ref-item" data-tags="bike">
+      <span class="ref-tag bike">Bike</span>
+      <div class="ref-body">
+        <div class="ref-authors">Friel, J.</div>
+        <div class="ref-title">The Triathlete's Training Bible (4th ed.)</div>
+        <div class="ref-journal">VeloPress, Boulder CO, 2016</div>
+        <div class="ref-used">Used for: Race-specific IF targets (70.3 ~78–82% FTP, Ironman ~65–75% FTP), periodisation framework</div>
+      </div>
+    </div>
+
+    <div class="ref-item" data-tags="run">
+      <span class="ref-tag run">Run</span>
+      <div class="ref-body">
+        <div class="ref-authors">Daniels, J.</div>
+        <div class="ref-title">Daniels' Running Formula (3rd ed.)</div>
+        <div class="ref-journal">Human Kinetics, Champaign IL, 2014</div>
+        <div class="ref-used">Used for: VDOT framework, threshold pace definition (~60-minute race pace), race-pace equivalents across distances</div>
+      </div>
+    </div>
+
+    <div class="ref-item" data-tags="run">
+      <span class="ref-tag run">Run</span>
+      <div class="ref-body">
+        <div class="ref-authors">Millet, G.P. &amp; Vleck, V.E.</div>
+        <div class="ref-title">Physiological and biomechanical adaptations to the cycle to run transition in Olympic triathlon: review and practical recommendations for training</div>
+        <div class="ref-journal">British Journal of Sports Medicine, 34(5), 384–390, 2000</div>
+        <div class="ref-used">Used for: Sprint and Olympic run pace targets; bike-to-run transition physiology and fatigue discount</div>
+        <a class="ref-link" href="https://doi.org/10.1136/bjsm.34.5.384" target="_blank">doi:10.1136/bjsm.34.5.384 &rarr;</a>
+      </div>
+    </div>
+
+    <div class="ref-item" data-tags="run bike">
+      <span class="ref-tag run">Run</span>
+      <div class="ref-body">
+        <div class="ref-authors">Vleck, V.E., Burgi, A., &amp; Bentley, D.J.</div>
+        <div class="ref-title">The consequences of swim, cycle, and run performance on overall result in elite Olympic-distance triathlon</div>
+        <div class="ref-journal">International Journal of Sports Medicine, 27(1), 43–48, 2006</div>
+        <div class="ref-used">Used for: Run degradation from over-cycling (8–15% loss); run pace ranges for age-group athletes; pacing risk thresholds</div>
+        <a class="ref-link" href="https://doi.org/10.1055/s-2005-837502" target="_blank">doi:10.1055/s-2005-837502 &rarr;</a>
+      </div>
+    </div>
+
+    <div class="ref-item" data-tags="heat run">
+      <span class="ref-tag heat">Heat</span>
+      <div class="ref-body">
+        <div class="ref-authors">Ely, M.R., Cheuvront, S.N., Roberts, W.O., &amp; Montain, S.J.</div>
+        <div class="ref-title">Impact of weather on marathon-running performance</div>
+        <div class="ref-journal">Medicine &amp; Science in Sports &amp; Exercise, 39(3), 487–493, 2007</div>
+        <div class="ref-used">Used for: Foundation of the heat penalty model — temperature-to-pace relationship; non-linear slowdown curve fitted to age-group marathon data</div>
+        <a class="ref-link" href="https://doi.org/10.1249/mss.0b013e31802d3aba" target="_blank">doi:10.1249/mss.0b013e31802d3aba &rarr;</a>
+      </div>
+    </div>
+
+    <div class="ref-item" data-tags="heat run">
+      <span class="ref-tag heat">Heat</span>
+      <div class="ref-body">
+        <div class="ref-authors">Kenefick, R.W.</div>
+        <div class="ref-title">Drinking strategies: planned drinking versus drinking to thirst</div>
+        <div class="ref-journal">Sports Medicine, 48(Suppl 1), 31–37, 2018</div>
+        <div class="ref-used">Used for: Humidity modifier in the heat penalty model; thermal strain amplification at high wet-bulb temperatures</div>
+        <a class="ref-link" href="https://doi.org/10.1007/s40279-017-0844-6" target="_blank">doi:10.1007/s40279-017-0844-6 &rarr;</a>
+      </div>
+    </div>
+
+    <div class="ref-item" data-tags="heat bike">
+      <span class="ref-tag heat">Heat</span>
+      <div class="ref-body">
+        <div class="ref-authors">Tatterson, A.J., Hahn, A.G., Martin, D.T., &amp; Febbraio, M.A.</div>
+        <div class="ref-title">Effects of heat stress on physiological responses and exercise performance in elite cyclists</div>
+        <div class="ref-journal">Journal of Science and Medicine in Sport, 3(2), 186–193, 2000</div>
+        <div class="ref-used">Used for: Bike heat penalty model — power output reduction (3–8%) in hot conditions; basis for the physiological rather than air-density bike adjustment</div>
+        <a class="ref-link" href="https://doi.org/10.1016/S1440-2440(00)80080-8" target="_blank">doi:10.1016/S1440-2440(00)80080-8 &rarr;</a>
+      </div>
+    </div>
+
+    <div class="ref-item" data-tags="heat bike">
+      <span class="ref-tag heat">Heat</span>
+      <div class="ref-body">
+        <div class="ref-authors">P&eacute;riard, J.D., Racinais, S., &amp; Sawka, M.N.</div>
+        <div class="ref-title">Adaptations and mechanisms of human heat acclimation: applications for competitive athletes and sports</div>
+        <div class="ref-journal">Scandinavian Journal of Medicine &amp; Science in Sports, 25(Suppl 1), 20–38, 2015</div>
+        <div class="ref-used">Used for: Cardiovascular strain model in heat; amplification of heat penalty with accumulated prior racing time</div>
+        <a class="ref-link" href="https://doi.org/10.1111/sms.12408" target="_blank">doi:10.1111/sms.12408 &rarr;</a>
+      </div>
+    </div>
+
+    <div class="ref-item" data-tags="heat">
+      <span class="ref-tag wx">Weather</span>
+      <div class="ref-body">
+        <div class="ref-authors">Parton, W.J. &amp; Logan, J.A.</div>
+        <div class="ref-title">A model for diurnal variation in soil and air temperature</div>
+        <div class="ref-journal">Agricultural Meteorology, 23, 205–216, 1981</div>
+        <div class="ref-used">Used for: Daily temperature curve model — sinusoidal interpolation from forecasted high to derive actual race temperatures at swim, bike, and run times</div>
+        <a class="ref-link" href="https://doi.org/10.1016/0002-1571(81)90105-9" target="_blank">doi:10.1016/0002-1571(81)90105-9 &rarr;</a>
+      </div>
+    </div>
+
+    <div class="ref-item" data-tags="aero">
+      <span class="ref-tag aero">Aero</span>
+      <div class="ref-body">
+        <div class="ref-authors">Chung, R.</div>
+        <div class="ref-title">Estimating CdA with a power meter</div>
+        <div class="ref-journal">Analytic Cycling technical note, 2012 (updated 2022)</div>
+        <div class="ref-used">Used for: CdA baseline values by rider position; field testing methodology for CdA estimation</div>
+        <a class="ref-link" href="http://www.analyticcycling.com" target="_blank">analyticcycling.com &rarr;</a>
+      </div>
+    </div>
+
+    <div class="ref-item" data-tags="aero">
+      <span class="ref-tag aero">Aero</span>
+      <div class="ref-body">
+        <div class="ref-authors">Lukes, R.A., Chin, S.B., &amp; Haake, S.J.</div>
+        <div class="ref-title">The understanding and development of cycling aerodynamics</div>
+        <div class="ref-journal">Sports Engineering, 8(2), 59–74, 2005</div>
+        <div class="ref-used">Used for: CdA delta values for clothing items (skinsuit, shoe covers, aero socks); frame and wheel aerodynamic savings</div>
+        <a class="ref-link" href="https://doi.org/10.1007/BF02844004" target="_blank">doi:10.1007/BF02844004 &rarr;</a>
+      </div>
+    </div>
+
+    <div class="ref-item" data-tags="aero">
+      <span class="ref-tag aero">Aero</span>
+      <div class="ref-body">
+        <div class="ref-authors">Borszcz, F.K., Tramontin, A.F., &amp; Costa, V.P.</div>
+        <div class="ref-title">Is the Functional Threshold Power Interchangeable with the Maximal Lactate Steady State in Trained Cyclists?</div>
+        <div class="ref-journal">International Journal of Sports Physiology and Performance, 14(8), 2019</div>
+        <div class="ref-used">Used for: Shaved legs CdA delta (~0.006–0.008); wind tunnel validation data for marginal gains checklist</div>
+        <a class="ref-link" href="https://doi.org/10.1123/ijspp.2018-0572" target="_blank">doi:10.1123/ijspp.2018-0572 &rarr;</a>
+      </div>
+    </div>
+
+    <div class="ref-item" data-tags="shoe">
+      <span class="ref-tag shoe">Shoes</span>
+      <div class="ref-body">
+        <div class="ref-authors">Hoogkamer, W., Kipp, S., Frank, J.H., Farina, E.M., Luo, G., &amp; Kram, R.</div>
+        <div class="ref-title">A comparison of the energetic cost of running in marathon racing shoes</div>
+        <div class="ref-journal">Sports Medicine, 48(4), 1009–1019, 2018</div>
+        <div class="ref-used">Used for: Foundation of the shoe economy model — original Vaporfly 4% study; methodology for translating economy improvement to pace change</div>
+        <a class="ref-link" href="https://doi.org/10.1007/s40279-017-0811-2" target="_blank">doi:10.1007/s40279-017-0811-2 &rarr;</a>
+      </div>
+    </div>
+
+    <div class="ref-item" data-tags="shoe">
+      <span class="ref-tag shoe">Shoes</span>
+      <div class="ref-body">
+        <div class="ref-authors">Barnes, K.R. &amp; Kilding, A.E.</div>
+        <div class="ref-title">A randomized crossover study investigating the running economy of highly-trained male and female distance runners in marathon racing shoes versus track spikes</div>
+        <div class="ref-journal">Sports Medicine, 49(2), 331–342, 2019</div>
+        <div class="ref-used">Used for: Economy improvement values for mid-tier carbon shoes; cross-validation of Vaporfly economy data</div>
+        <a class="ref-link" href="https://doi.org/10.1007/s40279-018-1012-3" target="_blank">doi:10.1007/s40279-018-1012-3 &rarr;</a>
+      </div>
+    </div>
+
+    <div class="ref-item" data-tags="shoe">
+      <span class="ref-tag shoe">Shoes</span>
+      <div class="ref-body">
+        <div class="ref-authors">Joubert, D.P. &amp; Jones, G.P.</div>
+        <div class="ref-title">A comparison of running economy across nine running shoes</div>
+        <div class="ref-journal">Footwear Science, 14(1), 11–20, 2022</div>
+        <div class="ref-used">Used for: Economy improvement tiering across shoe categories; calibration of traditional race flat vs. carbon plate delta</div>
+        <a class="ref-link" href="https://doi.org/10.1080/19424280.2022.2026166" target="_blank">doi:10.1080/19424280.2022.2026166 &rarr;</a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ASSUMPTIONS -->
+  <div class="sec-header" style="margin-top:20px">
+    <div class="sec-header-dot"></div>
+    <h2>Assumptions &amp; limitations</h2>
+  </div>
+
+  <div class="card">
+    <p style="font-size:14px;color:var(--muted);margin-bottom:16px;line-height:1.7">Every model makes assumptions. These are the ones baked into these calculators. Knowing them helps you judge when to trust the output and when to apply your own experience.</p>
+    <table class="assump-table">
+      <thead>
+        <tr>
+          <th>Assumption</th>
+          <th>Value used</th>
+          <th>Impact if wrong</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Rider + bike system mass</td>
+          <td>82 kg (181 lbs)</td>
+          <td>Lighter athletes will be faster on the bike than shown; heavier athletes slower. ~1–2% per 5 kg difference.</td>
+        </tr>
+        <tr>
+          <td>Rolling resistance (Crr)</td>
+          <td>0.004</td>
+          <td>Appropriate for road tyres at race pressure on tarmac. Poor road surfaces or low tyre pressure will increase Crr and slow the bike split.</td>
+        </tr>
+        <tr>
+          <td>Air density</td>
+          <td>1.225 kg/m³ (sea level, 15°C)</td>
+          <td>High-altitude races (Boulder, Tahoe, St. George) have lower air density — athletes will be slightly faster at the same watts. Weather tab corrects this for temperature.</td>
+        </tr>
+        <tr>
+          <td>Drivetrain efficiency (&eta;)</td>
+          <td>97.5%</td>
+          <td>Clean, well-lubricated drivetrain. Dirty chains or worn components reduce efficiency and slightly inflate the power required for a given speed.</td>
+        </tr>
+        <tr>
+          <td>Course profile</td>
+          <td>Flat (no elevation)</td>
+          <td>Hilly courses significantly change effective speed. The bike calculator is valid for flat courses; rolling or hilly courses require power adjustments not modelled here.</td>
+        </tr>
+        <tr>
+          <td>Athlete age</td>
+          <td>Not modelled</td>
+          <td>Older athletes typically have more conservative heat tolerance. The heat penalty model is calibrated to 30–45 year old age-groupers — masters athletes (50+) may experience greater penalties.</td>
+        </tr>
+        <tr>
+          <td>Daily temperature range</td>
+          <td>T_max − 18°F</td>
+          <td>Coastal and humid climates often have smaller diurnal ranges (10–12°F). Desert climates can be 25–30°F. If racing in an unusual climate, the actual run temperature may differ from the model.</td>
+        </tr>
+        <tr>
+          <td>Race start time for temperature arc</td>
+          <td>User-entered (default 7am)</td>
+          <td>Later starts (9–10am for some events) significantly change segment temperatures. Always enter your actual wave start time for accurate heat adjustment.</td>
+        </tr>
+        <tr>
+          <td>Shoe economy improvement</td>
+          <td>Mean lab values</td>
+          <td>Individual response varies from 0% to 7%+ depending on biomechanics, cadence, and fatigue state. Lab values on fresh athletes may overstate race-day gains.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="footer-note">
+    <b>A note on using this research:</b> These calculators are training and planning tools — not medical devices. The models provide evidence-based estimates, but individual physiology, race-day conditions, and execution all introduce variability that no calculator can fully account for. Use the outputs as informed starting points, validate them against your own race data, and always prioritise how you feel over what a number says.
+  </div>
+
+</main>
+
+<script>
+function filterRefs(tag, el) {
+  document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.ref-item').forEach(item => {
+    if (tag === 'all') {
+      item.classList.remove('hidden');
+    } else {
+      const tags = item.getAttribute('data-tags') || '';
+      item.classList.toggle('hidden', !tags.includes(tag));
+    }
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Race Pace Calculator — USA Triathlon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#003B5C;--blue:#00A3E0;--red:#E4002B;--light-bg:#f0f4f7;
+  --white:#ffffff;--text:#1a2633;--muted:#5a6a78;--subtle:#8a9aaa;
+  --border:#dde5ed;--card:#ffffff;--surface:#f0f4f7;
+  --swim:#00A3E0;--bike:#E4002B;--run:#003B5C;
+}
+body{font-family:'Source Sans 3',sans-serif;background:var(--light-bg);color:var(--text);min-height:100vh;font-size:16px;line-height:1.5}
+
+/* HEADER */
+.site-header{background:var(--navy);padding:0}
+.header-inner{max-width:800px;margin:0 auto;padding:20px 24px 0}
+.header-top{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.logo-mark{width:44px;height:44px;background:var(--blue);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-mark svg{width:28px;height:28px;fill:#fff}
+.header-text h1{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:700;color:#fff;letter-spacing:1.5px;text-transform:uppercase;line-height:1}
+.header-text p{font-family:'Barlow Condensed',sans-serif;font-size:13px;color:#7fb8d8;letter-spacing:2px;text-transform:uppercase;margin-top:3px}
+.stripe-bar{height:7px;display:flex}
+.stripe-bar span:nth-child(1){flex:2;background:var(--red)}
+.stripe-bar span:nth-child(2){flex:1;background:#fff}
+.stripe-bar span:nth-child(3){flex:2;background:var(--blue)}
+
+/* LAYOUT */
+.main{max-width:800px;margin:0 auto;padding:28px 16px 60px}
+
+/* SECTION HEADERS */
+.sec-header{background:var(--navy);color:#fff;padding:9px 16px;border-radius:6px;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.sec-header-icon{width:22px;height:22px;background:var(--blue);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sec-header-icon span{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;color:#fff;line-height:1}
+.sec-header h2{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;line-height:1}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:16px}
+.card-title{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+
+/* UNIT TOGGLE */
+.unit-toggle{display:flex;align-items:center;gap:0;border:1px solid var(--border);border-radius:6px;overflow:hidden;width:fit-content;margin-bottom:18px}
+.unit-toggle button{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:7px 18px;border:none;cursor:pointer;background:var(--white);color:var(--muted);transition:all .15s}
+.unit-toggle button.active{background:var(--navy);color:#fff}
+
+/* RACE PILLS */
+.race-pills{display:flex;gap:8px;flex-wrap:wrap}
+.race-pill{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:8px 18px;border-radius:24px;border:1.5px solid var(--border);background:var(--white);color:var(--muted);cursor:pointer;transition:all .15s}
+.race-pill.active{background:var(--navy);border-color:var(--navy);color:#fff}
+.race-dist{display:flex;gap:20px;margin-top:12px;flex-wrap:wrap}
+.race-dist span{font-size:13px;color:var(--muted)}
+.race-dist b{color:var(--navy);font-weight:600}
+
+/* CUSTOM DISTANCE */
+.custom-fields{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.custom-fields.hidden{display:none}
+
+/* FORM */
+.form-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-label{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.form-sub{font-size:11px;color:var(--subtle);margin-top:2px}
+.input-wrap{position:relative}
+.input-wrap input{width:100%;padding:9px 44px 9px 11px;border:1px solid var(--border);border-radius:6px;font-family:'Source Sans 3',sans-serif;font-size:14px;color:var(--text);background:var(--white);transition:border .15s;outline:none}
+.input-wrap input:focus{border-color:var(--blue)}
+.input-unit{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--subtle);pointer-events:none;font-family:'Barlow Condensed',sans-serif;letter-spacing:.5px;white-space:nowrap}
+
+.or-divider{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--subtle);font-size:12px;font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;text-transform:uppercase}
+.or-divider::before,.or-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* STRENGTH SLIDERS */
+.strength-intro{font-size:13px;color:var(--muted);margin-bottom:14px}
+.slider-group{display:flex;flex-direction:column;gap:14px}
+.slider-row{display:flex;align-items:center;gap:12px}
+.slider-disc{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.slider-name{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase;width:44px;flex-shrink:0}
+.slider-track{flex:1;position:relative}
+.slider-track input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;outline:none;cursor:pointer}
+.slider-track input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;border:2.5px solid var(--white);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.slider-ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--subtle);margin-top:4px;font-family:'Barlow Condensed',sans-serif;letter-spacing:.5px;text-transform:uppercase}
+.slider-val{font-size:13px;font-weight:600;width:88px;text-align:right;flex-shrink:0;font-family:'Barlow Condensed',sans-serif;letter-spacing:.5px}
+
+/* SWIM slider */
+input#swim-str{background:linear-gradient(to right,var(--swim) 25%,var(--border) 25%);accent-color:var(--swim)}
+input#swim-str::-webkit-slider-thumb{background:var(--swim)}
+input#bike-str{background:linear-gradient(to right,var(--bike) 65%,var(--border) 65%);accent-color:var(--bike)}
+input#bike-str::-webkit-slider-thumb{background:var(--bike)}
+input#run-str{background:linear-gradient(to right,var(--run) 50%,var(--border) 50%);accent-color:var(--run)}
+input#run-str::-webkit-slider-thumb{background:var(--run)}
+
+/* CTA */
+.cta-btn{display:block;width:100%;background:var(--navy);color:#fff;border:none;border-radius:8px;padding:15px;font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;margin-top:6px;transition:background .15s}
+.cta-btn:hover{background:#004d7a}
+
+/* OUTPUT */
+.output-section{display:none}
+.output-section.visible{display:block}
+
+.dist-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.dist-tab{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:7px 16px;border-radius:20px;border:1.5px solid var(--border);background:var(--white);color:var(--muted);cursor:pointer;transition:all .15s}
+.dist-tab.active{background:var(--blue);border-color:var(--blue);color:#fff}
+
+.pace-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.pace-card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:14px 12px;text-align:center}
+.pace-disc-label{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:10px}
+.pace-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.pace-name{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.pace-main{font-size:26px;font-weight:700;font-family:'Barlow Condensed',sans-serif;letter-spacing:.5px;line-height:1;color:var(--text)}
+.pace-unit{font-size:11px;color:var(--subtle);margin-top:3px;font-family:'Barlow Condensed',sans-serif;letter-spacing:.5px;text-transform:uppercase}
+.pace-range{font-size:11px;color:var(--muted);margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+.pace-pct{font-size:12px;color:var(--muted);margin-top:4px}
+
+.split-table{width:100%;border-collapse:collapse;font-size:14px}
+.split-table td{padding:9px 0;border-bottom:1px solid var(--border);color:var(--muted)}
+.split-table td:last-child{text-align:right;color:var(--text);font-weight:600}
+.split-table tr.total td{border-bottom:none;padding-top:12px;color:var(--text);font-weight:700;font-size:16px}
+.split-table tr.total td:last-child{color:var(--navy);font-family:'Barlow Condensed',sans-serif;font-size:20px;letter-spacing:.5px}
+
+.hr-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:0}
+.hr-card{background:var(--surface);border-radius:8px;padding:12px;text-align:center}
+.hr-label{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.hr-val{font-size:18px;font-weight:700;font-family:'Barlow Condensed',sans-serif;color:var(--text)}
+
+/* RISK BANNER */
+.risk-banner{border-radius:8px;padding:12px 14px;margin-top:14px;font-size:13px;display:flex;gap:10px;align-items:flex-start}
+.risk-banner.warning{background:#fff4e5;border:1px solid #f5c06a}
+.risk-banner.ok{background:#e8f6f0;border:1px solid #5dcaa5}
+.risk-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+.risk-text b{font-weight:600}
+
+/* CITATION */
+.citation{background:var(--surface);border-left:3px solid var(--blue);border-radius:0 6px 6px 0;padding:10px 14px;font-size:12px;color:var(--muted);margin-top:14px;line-height:1.6}
+
+/* OUTPUT ACTIONS */
+.output-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.action-btn{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:9px 18px;border-radius:6px;border:1.5px solid var(--border);background:var(--white);color:var(--navy);cursor:pointer;display:flex;align-items:center;gap:7px;transition:all .15s}
+.action-btn:hover{background:var(--surface);border-color:var(--navy)}
+.action-btn svg{width:14px;height:14px;flex-shrink:0}
+
+
+/* TOOL TABS */
+.tool-tabs{display:flex;gap:0;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:24px}
+.tool-tab{flex:1;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:11px 16px;border:none;cursor:pointer;background:var(--white);color:var(--muted);transition:all .15s;border-right:1px solid var(--border)}
+.tool-tab:last-child{border-right:none}
+.tool-tab.active{background:var(--navy);color:#fff}
+.tool-pane{display:none}
+.tool-pane.active{display:block}
+
+/* UPGRADE TAB */
+.upgrade-compare{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.upgrade-col-label{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid var(--border)}
+.upgrade-col-label.current{color:var(--muted)}
+.upgrade-col-label.upgraded{color:var(--blue)}
+.gain-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.gain-row:last-child{border-bottom:none}
+.gain-dist{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;letter-spacing:.5px;color:var(--text)}
+.gain-detail{font-size:12px;color:var(--muted);margin-top:2px}
+.gain-badge{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;letter-spacing:.5px;text-align:right}
+.gain-badge.positive{color:#0a8a4e}
+.gain-badge.zero{color:var(--subtle)}
+.gain-badge sub{font-size:11px;font-weight:400;letter-spacing:0}
+.upgrade-hero{background:var(--navy);border-radius:10px;padding:20px;text-align:center;margin-bottom:16px}
+.upgrade-hero-label{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:#7fb8d8;margin-bottom:6px}
+.upgrade-hero-val{font-family:'Barlow Condensed',sans-serif;font-size:42px;font-weight:700;color:#fff;letter-spacing:1px;line-height:1}
+.upgrade-hero-sub{font-size:13px;color:#7fb8d8;margin-top:6px}
+.upgrade-cda-note{font-size:12px;color:var(--muted);background:var(--surface);border-radius:6px;padding:10px 12px;margin-bottom:14px}
+.watt-equiv{background:#e8f6f0;border:1px solid #5dcaa5;border-radius:8px;padding:12px 14px;font-size:13px;color:#0a5c38;margin-bottom:14px}
+.watt-equiv b{font-weight:600}
+
+/* MARGINAL GAINS */
+.gains-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.gain-item{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:12px;display:flex;align-items:flex-start;gap:10px;cursor:pointer;transition:border-color .15s}
+.gain-item:hover{border-color:var(--blue)}
+.gain-item.checked{border-color:var(--blue);background:#f0f8fe}
+.gain-item input[type=checkbox]{margin-top:2px;accent-color:var(--blue);width:16px;height:16px;flex-shrink:0;cursor:pointer}
+.gain-item-body{flex:1}
+.gain-item-name{font-size:14px;font-weight:600;color:var(--text);line-height:1.2}
+.gain-item-stat{font-size:11px;color:var(--muted);margin-top:3px}
+.gain-item-cda{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;color:var(--blue);letter-spacing:.5px;margin-top:4px}
+.gains-total-bar{background:var(--navy);border-radius:8px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.gains-total-label{font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#7fb8d8}
+.gains-total-val{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;color:#fff;letter-spacing:.5px}
+
+/* SHOE COMPARISON */
+.shoe-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.shoe-card{border:1.5px solid var(--border);border-radius:10px;padding:14px;cursor:pointer;transition:all .15s;background:var(--white)}
+.shoe-card:hover{border-color:var(--blue)}
+.shoe-card.selected{border-color:var(--blue);background:#f0f8fe}
+.shoe-card.selected-upgrade{border-color:#0a8a4e;background:#e8f6f0}
+.shoe-name{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;letter-spacing:.5px;color:var(--text)}
+.shoe-brands{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.4}
+.shoe-pct{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;color:var(--blue);margin-top:6px}
+.shoe-section-label{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+
+/* WEATHER TAB */
+.weather-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.weather-impact-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.weather-impact-row:last-child{border-bottom:none}
+.wi-label{font-size:14px;color:var(--text)}
+.wi-adj{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;text-align:right}
+.wi-adj.slow{color:var(--red)}
+.wi-adj.fast{color:#0a8a4e}
+.wi-adj.neutral{color:var(--subtle)}
+.weather-banner{border-radius:8px;padding:14px 16px;margin-bottom:14px;font-size:14px;line-height:1.6}
+.weather-banner.hot{background:#fff4e5;border:1px solid #f5c06a;color:#7a4a00}
+.weather-banner.cold{background:#e8f2fb;border:1px solid #85b7eb;color:#0c3a6a}
+.weather-banner.ideal{background:#e8f6f0;border:1px solid #5dcaa5;color:#0a5c38}
+.temp-slider-wrap{position:relative;padding-bottom:20px}
+.temp-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--subtle);font-family:'Barlow Condensed',sans-serif;letter-spacing:.5px;margin-top:4px}
+
+@media(max-width:600px){
+  .gains-grid,.shoe-grid{grid-template-columns:1fr}
+  .weather-grid{grid-template-columns:1fr}
+  .tool-tab{font-size:11px;padding:9px 8px;letter-spacing:.5px}
+}
+/* PRINT */
+@media print{
+  .site-header,.unit-toggle,.cta-btn,.output-actions,.dist-tabs,.action-btn{display:block!important}
+  .dist-tab:not(.active){display:none}
+  body{background:#fff}
+  .main{padding:0}
+  .output-section{display:block!important}
+  button{display:none!important}
+}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+  .form-row{grid-template-columns:1fr 1fr}
+  .pace-grid,.hr-grid,.custom-fields{grid-template-columns:1fr}
+  .form-row-2{grid-template-columns:1fr}
+  .header-text h1{font-size:20px}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-top">
+      <div class="logo-mark">
+        <svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="14" cy="14" r="12" fill="none" stroke="#fff" stroke-width="2"/>
+          <path d="M8 14a6 6 0 0 1 12 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="14" cy="14" r="2.5" fill="#fff"/>
+          <path d="M14 16.5v4" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          <path d="M11 20l3-3.5 3 3.5" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>
+      </div>
+      <div class="header-text">
+        <h1>Race Pace Calculator</h1>
+        <p>USA Triathlon &nbsp;|&nbsp; Target Pacing Tool</p>
+      </div>
+    </div>
+  </div>
+  <div class="stripe-bar"><span></span><span></span><span></span></div>
+</header>
+
+<main class="main">
+
+  <!-- UNIT TOGGLE -->
+  <div class="unit-toggle" id="unitToggle">
+    <button onclick="setUnit('metric')">Metric</button>
+    <button class="active" onclick="setUnit('imperial')">Imperial</button>
+  </div>
+
+  <!-- TOOL TABS -->
+  <div class="tool-tabs">
+    <button class="tool-tab active" onclick="switchToolTab('pace',this)">Race Pace</button>
+    <button class="tool-tab" onclick="switchToolTab('upgrade',this)">Gear Savings</button>
+    <button class="tool-tab" onclick="switchToolTab('weather',this)">Weather</button>
+  </div>
+
+  <div class="tool-pane active" id="pane-pace">
+
+  <!-- STEP 1: RACE -->
+  <div class="sec-header">
+    <div class="sec-header-icon"><span>1</span></div>
+    <h2>Select your race distance</h2>
+  </div>
+  <div class="card">
+    <div class="race-pills" id="racePills">
+      <button class="race-pill" onclick="selectRace('sprint')">Sprint</button>
+      <button class="race-pill active" onclick="selectRace('olympic')">Olympic</button>
+      <button class="race-pill" onclick="selectRace('703')">70.3</button>
+      <button class="race-pill" onclick="selectRace('ironman')">Ironman</button>
+      <button class="race-pill" onclick="selectRace('custom')">Custom</button>
+    </div>
+    <div class="race-dist" id="raceDist"></div>
+    <div class="custom-fields hidden" id="customFields">
+      <div class="form-group">
+        <div class="form-label">Swim distance</div>
+        <div class="input-wrap">
+          <input type="number" id="customSwim" placeholder="750" step="1">
+          <span class="input-unit" id="customSwimUnit">m</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="form-label">Bike distance</div>
+        <div class="input-wrap">
+          <input type="number" id="customBike" placeholder="20" step="0.1">
+          <span class="input-unit" id="customBikeUnit">km</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="form-label">Run distance</div>
+        <div class="input-wrap">
+          <input type="number" id="customRun" placeholder="5" step="0.1">
+          <span class="input-unit" id="customRunUnit">km</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: BENCHMARKS -->
+  <div class="sec-header">
+    <div class="sec-header-icon"><span>2</span></div>
+    <h2>Enter your benchmarks</h2>
+  </div>
+  <div class="card">
+    <p class="card-title">Performance metrics (most accurate)</p>
+    <div class="form-row">
+      <div class="form-group">
+        <div class="form-label" style="color:var(--swim)">CSS — Swim</div>
+        <div class="input-wrap">
+          <input type="text" id="css" placeholder="1:32" value="">
+          <span class="input-unit" id="cssUnit">/100m</span>
+        </div>
+        <div class="form-sub">Critical Swim Speed pace</div>
+      </div>
+      <div class="form-group">
+        <div class="form-label" style="color:var(--bike)">FTP — Bike</div>
+        <div class="input-wrap">
+          <input type="number" id="ftp" placeholder="240" value="">
+          <span class="input-unit">watts</span>
+        </div>
+        <div class="form-sub">Functional threshold power</div>
+      </div>
+      <div class="form-group">
+        <div class="form-label" style="color:var(--run)">Threshold Pace — Run</div>
+        <div class="input-wrap">
+          <input type="text" id="tpace" placeholder="4:45" value="">
+          <span class="input-unit" id="tpaceUnit">/km</span>
+        </div>
+        <div class="form-sub">Lactate threshold pace</div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+      <div class="form-label" style="margin-bottom:8px">Bike position</div>
+      <div class="race-pills" id="bikePosPills" style="gap:6px">
+        <button class="race-pill" onclick="setBikePos('hybrid',this)" style="font-size:12px;padding:6px 13px">Hybrid / Casual</button>
+        <button class="race-pill" onclick="setBikePos('road_bike',this)" style="font-size:12px;padding:6px 13px">Road Bike</button>
+        <button class="race-pill active" onclick="setBikePos('tri_bike',this)" style="font-size:12px;padding:6px 13px">Tri Bike</button>
+        <button class="race-pill" onclick="setBikePos('tt_aero',this)" style="font-size:12px;padding:6px 13px">TT / Full Aero</button>
+      </div>
+      <div id="bikePosNote" style="font-size:11px;color:var(--subtle);margin-top:6px">CdA ≈ 0.24 — standard tri bike position</div>
+    </div>
+
+    <div class="or-divider">— or enter PR times —</div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <div class="form-label">400m Swim PR</div>
+        <div class="input-wrap">
+          <input type="text" id="swimPR" placeholder="7:20">
+          <span class="input-unit">mm:ss</span>
+        </div>
+        <div class="form-sub" id="swimPRSub">Derives CSS automatically</div>
+      </div>
+      <div class="form-group">
+        <div class="form-label" id="bikePRLabel">20K Bike TT</div>
+        <div class="input-wrap">
+          <input type="text" id="bikePR" placeholder="38:15">
+          <span class="input-unit">mm:ss</span>
+        </div>
+        <div class="form-sub">Estimates FTP via 0.95×</div>
+      </div>
+      <div class="form-group">
+        <div class="form-label">5K Run PR</div>
+        <div class="input-wrap">
+          <input type="text" id="runPR" placeholder="23:30">
+          <span class="input-unit">mm:ss</span>
+        </div>
+        <div class="form-sub">Derives threshold pace</div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+      <div class="form-row-2">
+        <div class="form-group">
+          <div class="form-label">Threshold HR <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--subtle)">(optional)</span></div>
+          <div class="input-wrap">
+            <input type="number" id="thr" placeholder="162">
+            <span class="input-unit">bpm</span>
+          </div>
+          <div class="form-sub">Used for HR target zones</div>
+        </div>
+        <div class="form-group">
+          <div class="form-label">Body weight <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--subtle)">(optional)</span></div>
+          <div class="input-wrap">
+            <input type="number" id="weight" placeholder="70">
+            <span class="input-unit" id="weightUnit">kg</span>
+          </div>
+          <div class="form-sub">Used for W/kg calculation</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: STRENGTH -->
+  <div class="sec-header">
+    <div class="sec-header-icon"><span>3</span></div>
+    <h2>Rate your discipline strengths</h2>
+  </div>
+  <div class="card">
+    <p class="strength-intro">Shifts your targets within the research-backed intensity range for each discipline.</p>
+    <div class="slider-group">
+      <div class="slider-row">
+        <div class="slider-disc" style="background:var(--swim)"></div>
+        <div class="slider-name" style="color:var(--swim)">Swim</div>
+        <div class="slider-track">
+          <input type="range" id="swim-str" min="0" max="100" value="25" step="1" oninput="updateSlider('swim-str',this.value,'swim')">
+          <div class="slider-ticks"><span>Weak</span><span>Intermediate</span><span>Strong</span></div>
+        </div>
+        <div class="slider-val" id="swim-str-val" style="color:var(--swim)">Weak</div>
+      </div>
+      <div class="slider-row">
+        <div class="slider-disc" style="background:var(--bike)"></div>
+        <div class="slider-name" style="color:var(--bike)">Bike</div>
+        <div class="slider-track">
+          <input type="range" id="bike-str" min="0" max="100" value="65" step="1" oninput="updateSlider('bike-str',this.value,'bike')">
+          <div class="slider-ticks"><span>Weak</span><span>Intermediate</span><span>Strong</span></div>
+        </div>
+        <div class="slider-val" id="bike-str-val" style="color:var(--bike)">Strong</div>
+      </div>
+      <div class="slider-row">
+        <div class="slider-disc" style="background:var(--run)"></div>
+        <div class="slider-name" style="color:var(--run)">Run</div>
+        <div class="slider-track">
+          <input type="range" id="run-str" min="0" max="100" value="50" step="1" oninput="updateSlider('run-str',this.value,'run')">
+          <div class="slider-ticks"><span>Weak</span><span>Intermediate</span><span>Strong</span></div>
+        </div>
+        <div class="slider-val" id="run-str-val" style="color:var(--run)">Intermediate</div>
+      </div>
+    </div>
+  </div>
+
+  <button class="cta-btn" onclick="calculate()">Calculate My Race Paces</button>
+
+  <!-- OUTPUT -->
+  <div class="output-section" id="outputSection">
+    <div style="height:28px"></div>
+    <div class="sec-header">
+      <div class="sec-header-icon"><span style="font-size:10px">&#10003;</span></div>
+      <h2 id="outputTitle">Your Target Paces</h2>
+    </div>
+
+    <div class="card" style="padding-bottom:10px">
+      <div class="dist-tabs" id="distTabs"></div>
+      <div id="outputContent"></div>
+    </div>
+
+    <div class="output-actions">
+      <button class="action-btn" onclick="copyTable()">
+        <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="5" width="9" height="9" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5" stroke="currentColor" stroke-width="1.5"/></svg>
+        <span id="copyBtnText">Copy splits</span>
+      </button>
+      <button class="action-btn" onclick="window.print()">
+        <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="1.5" width="10" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><path d="M3 8.5H1.5A1 1 0 0 0 .5 9.5v3a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1H13" stroke="currentColor" stroke-width="1.5"/><rect x="4" y="10" width="8" height="4.5" rx="0.5" stroke="currentColor" stroke-width="1.5"/><circle cx="12.5" cy="10.5" r=".75" fill="currentColor"/></svg>
+        Print / Save PDF
+      </button>
+    </div>
+  </div>
+
+
+  </div><!-- /pane-pace -->
+
+  <!-- UPGRADE PANE -->
+  <div class="tool-pane" id="pane-upgrade">
+
+    <div class="sec-header">
+      <div class="sec-header-icon"><span>&#9651;</span></div>
+      <h2>What could I gain?</h2>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Your current setup</div>
+      <div class="upgrade-compare">
+        <div>
+          <div class="upgrade-col-label current">Current bike</div>
+          <div class="race-pills" id="curPosPills" style="gap:6px;flex-direction:column;align-items:flex-start">
+            <button class="race-pill active" onclick="setUpgradePos('cur','hybrid',this)" style="font-size:12px;padding:6px 13px">Hybrid / Casual</button>
+            <button class="race-pill" onclick="setUpgradePos('cur','road_bike',this)" style="font-size:12px;padding:6px 13px">Road Bike</button>
+            <button class="race-pill" onclick="setUpgradePos('cur','tri_bike',this)" style="font-size:12px;padding:6px 13px">Tri Bike</button>
+            <button class="race-pill" onclick="setUpgradePos('cur','tt_aero',this)" style="font-size:12px;padding:6px 13px">TT / Full Aero</button>
+          </div>
+        </div>
+        <div>
+          <div class="upgrade-col-label upgraded">Upgraded to</div>
+          <div class="race-pills" id="upPosPills" style="gap:6px;flex-direction:column;align-items:flex-start">
+            <button class="race-pill" onclick="setUpgradePos('up','hybrid',this)" style="font-size:12px;padding:6px 13px">Hybrid / Casual</button>
+            <button class="race-pill" onclick="setUpgradePos('up','road_bike',this)" style="font-size:12px;padding:6px 13px">Road Bike</button>
+            <button class="race-pill active" onclick="setUpgradePos('up','tri_bike',this)" style="font-size:12px;padding:6px 13px">Tri Bike</button>
+            <button class="race-pill" onclick="setUpgradePos('up','tt_aero',this)" style="font-size:12px;padding:6px 13px">TT / Full Aero</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Your power output</div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <div class="form-label">FTP</div>
+          <div class="input-wrap">
+            <input type="number" id="upFtp" placeholder="240" oninput="calcUpgrade()">
+            <span class="input-unit">watts</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="form-label">Race IF</div>
+          <div class="input-wrap">
+            <input type="number" id="upIF" placeholder="0.82" step="0.01" value="0.82" oninput="calcUpgrade()">
+            <span class="input-unit">0–1</span>
+          </div>
+          <div class="form-sub">Intensity factor for the bike leg</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="upgradeOutput" style="display:none">
+      <div class="upgrade-hero">
+        <div class="upgrade-hero-label">Total time saved across all distances</div>
+        <div class="upgrade-hero-val" id="heroSaving">--</div>
+        <div class="upgrade-hero-sub" id="heroSub">--</div>
+      </div>
+
+      <div class="watt-equiv" id="wattEquiv"></div>
+      <div class="upgrade-cda-note" id="cdaNote"></div>
+
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-title">Time savings by race distance</div>
+        <div id="gainRows"></div>
+      </div>
+
+      <div class="citation">
+        Savings calculated using the same physics model as the pace calculator (CdA × air density × velocity). Assumes identical power output — no fitness change. Real-world gains may vary based on course profile, wind, and fit. Watt-equivalent shows how many extra watts would produce the same speed gain in your current position.
+      </div>
+    </div>
+
+
+    <!-- MARGINAL GAINS CHECKLIST -->
+    <div style="height:8px"></div>
+    <div class="sec-header">
+      <div class="sec-header-icon" style="font-size:16px">&#9651;</div>
+      <h2>Marginal gains — bike aero</h2>
+    </div>
+    <div class="card">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Check the items you <b>already have</b>. The savings shown are what you'd gain by adding the unchecked upgrades.</p>
+      <div class="gains-grid" id="gainsGrid"></div>
+      <div class="gains-total-bar" id="gainsTotalBar" style="display:none">
+        <div>
+          <div class="gains-total-label">Potential time saving</div>
+          <div style="font-size:12px;color:#7fb8d8;margin-top:2px" id="gainsTotalCda"></div>
+        </div>
+        <div style="text-align:right">
+          <div class="gains-total-val" id="gainsTotalTime">--</div>
+          <div style="font-size:12px;color:#7fb8d8;margin-top:2px" id="gainsTotalDist"></div>
+        </div>
+      </div>
+      <div style="margin-top:14px">
+        <div class="form-label" style="margin-bottom:8px">Race distance for savings estimate</div>
+        <div class="race-pills" id="gainRacePills" style="gap:6px">
+          <button class="race-pill" onclick="setGainsRace('sprint',this)" style="font-size:12px;padding:6px 12px">Sprint</button>
+          <button class="race-pill active" onclick="setGainsRace('olympic',this)" style="font-size:12px;padding:6px 12px">Olympic</button>
+          <button class="race-pill" onclick="setGainsRace('703',this)" style="font-size:12px;padding:6px 12px">70.3</button>
+          <button class="race-pill" onclick="setGainsRace('ironman',this)" style="font-size:12px;padding:6px 12px">Ironman</button>
+        </div>
+      </div>
+      <div class="citation" style="margin-top:14px;margin-bottom:0">CdA deltas from Chung (2012), Lukes et al., and published wind tunnel data. Mid-range values used. Savings estimated at 200W, CdA 0.30 baseline. Individual results vary.</div>
+    </div>
+
+    <!-- SHOE COMPARISON -->
+    <div class="sec-header">
+      <div class="sec-header-icon" style="font-size:16px">&#9651;</div>
+      <h2>Running shoe savings</h2>
+    </div>
+    <div class="card">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Carbon-plated super shoes measurably improve running economy. Select your current shoe and an upgrade to see projected run split savings.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:16px">
+        <div>
+          <div class="shoe-section-label">You currently race in</div>
+          <div id="curShoePicker" style="display:flex;flex-direction:column;gap:8px;margin-top:6px"></div>
+        </div>
+        <div>
+          <div class="shoe-section-label">You want to upgrade to</div>
+          <div id="upShoePicker" style="display:flex;flex-direction:column;gap:8px;margin-top:6px"></div>
+        </div>
+      </div>
+      <div id="shoeOutput" style="display:none">
+        <div class="upgrade-hero" id="shoeHero" style="margin-bottom:14px"></div>
+        <div class="card" style="margin-bottom:0">
+          <div class="card-title">Savings by race distance</div>
+          <div id="shoeRows"></div>
+        </div>
+      </div>
+      <div class="citation" style="margin-top:14px;margin-bottom:0">Economy improvements from Hoogkamer et al. (2018), Barnes &amp; Kilding (2019), and Joubert &amp; Jones (2022). Mean improvements vs. conventional training shoes. Race-day gains vary with biomechanics and fit.</div>
+    </div>
+
+  </div><!-- /pane-upgrade -->
+
+  <!-- WEATHER PANE -->
+  <div class="tool-pane" id="pane-weather">
+
+    <div class="sec-header">
+      <div class="sec-header-icon"><span>&#9728;</span></div>
+      <h2>Race day weather adjustment</h2>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Forecast conditions</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Enter the day's forecasted high. The tool calculates actual race temps for each segment using a standard daily temperature curve (coolest ~6am, peak ~3pm).</p>
+      <div class="weather-grid">
+        <div class="form-group">
+          <div class="form-label">Forecasted high</div>
+          <div class="input-wrap">
+            <input type="number" id="wxTempHigh" placeholder="85" oninput="calcWeather()">
+            <span class="input-unit" id="wxTempUnit">°F</span>
+          </div>
+          <div class="form-sub">Day's high temperature</div>
+        </div>
+        <div class="form-group">
+          <div class="form-label">Race start time</div>
+          <div class="input-wrap">
+            <input type="number" id="wxStartHour" value="7" min="4" max="12" step="0.5" oninput="calcWeather()">
+            <span class="input-unit">am</span>
+          </div>
+          <div class="form-sub">Typical 6–8am for most tris</div>
+        </div>
+        <div class="form-group">
+          <div class="form-label">Humidity</div>
+          <div class="input-wrap">
+            <input type="number" id="wxHumidity" value="50" min="0" max="100" oninput="calcWeather()">
+            <span class="input-unit">%</span>
+          </div>
+          <div class="form-sub">Forecasted humidity %</div>
+        </div>
+        </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Your base inputs</div>
+      <div class="form-row">
+        <div class="form-group">
+          <div class="form-label" style="color:var(--swim)">Swim CSS</div>
+          <div class="input-wrap">
+            <input type="text" id="wxSwimPace" placeholder="1:45" oninput="calcWeather()">
+            <span class="input-unit" id="wxSwimUnit">/100yd</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="form-label" style="color:var(--bike)">FTP</div>
+          <div class="input-wrap">
+            <input type="number" id="wxFtp" placeholder="240" oninput="calcWeather()">
+            <span class="input-unit">W</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="form-label" style="color:var(--run)">Threshold pace</div>
+          <div class="input-wrap">
+            <input type="text" id="wxRunPace" placeholder="6:30" oninput="calcWeather()">
+            <span class="input-unit" id="wxRunUnit">/mi</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+        <div class="form-group">
+          <div class="form-label">Race distance</div>
+          <div class="race-pills" id="wxRacePills" style="gap:6px;flex-wrap:wrap;margin-top:4px">
+            <button class="race-pill" onclick="setWxRace('sprint',this)" style="font-size:12px;padding:6px 12px">Sprint</button>
+            <button class="race-pill active" onclick="setWxRace('olympic',this)" style="font-size:12px;padding:6px 12px">Olympic</button>
+            <button class="race-pill" onclick="setWxRace('703',this)" style="font-size:12px;padding:6px 12px">70.3</button>
+            <button class="race-pill" onclick="setWxRace('ironman',this)" style="font-size:12px;padding:6px 12px">Ironman</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="form-label">Bike position</div>
+          <div class="race-pills" id="wxBikePills" style="gap:6px;flex-wrap:wrap;margin-top:4px">
+            <button class="race-pill" onclick="setWxBike('hybrid',this)" style="font-size:12px;padding:6px 12px">Hybrid</button>
+            <button class="race-pill" onclick="setWxBike('road_bike',this)" style="font-size:12px;padding:6px 12px">Road</button>
+            <button class="race-pill active" onclick="setWxBike('tri_bike',this)" style="font-size:12px;padding:6px 12px">Tri</button>
+            <button class="race-pill" onclick="setWxBike('tt_aero',this)" style="font-size:12px;padding:6px 12px">TT</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="wxOutput" style="display:none">
+      <div class="weather-banner" id="wxBanner"></div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-title">Adjusted race paces</div>
+        <div id="wxRows"></div>
+      </div>
+      <div class="citation" id="wxCitation"></div>
+    </div>
+
+  </div><!-- /pane-weather -->
+
+</main>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+const RACES = {
+  // runPct: multiplier applied to threshold pace (seconds/km or /mi).
+  // >1.0 = faster than threshold (e.g. 1.08 = 8% faster, i.e. divide pace by 1.08).
+  // Threshold ≈ 60-min race pace (Coggan/Daniels). Standalone equivalents:
+  //   5K ≈ 110–115% of threshold speed; 10K ≈ 103–108%; HM ≈ 95–98%; M ≈ 85–90%.
+  // Tri fatigue discount vs standalone: Sprint ~2%, Olympic ~3%, 70.3 ~5%, IM ~8%.
+  // Weak = conservative athlete or hard bike; Strong = well-paced, run-focused athlete.
+  sprint:  {label:'Sprint',  swimM:750,  bikeKm:20,   runKm:5,   bikeIF:[0.90,1.00], swimPct:[0.95,1.00], runPct:[1.06,1.13]},
+  olympic: {label:'Olympic', swimM:1500, bikeKm:40,   runKm:10,  bikeIF:[0.82,0.90], swimPct:[0.88,0.94], runPct:[1.00,1.06]},
+  '703':   {label:'70.3',    swimM:1931, bikeKm:90.12, runKm:21.08,bikeIF:[0.75,0.85], swimPct:[0.82,0.88], runPct:[0.92,0.97]},
+  ironman: {label:'Ironman', swimM:3862, bikeKm:180.25,runKm:42.16,bikeIF:[0.65,0.75], swimPct:[0.78,0.84], runPct:[0.83,0.90]}
+};
+
+let unit = 'imperial';
+let selectedRace = 'olympic';
+let lastResults = null;
+
+// ─── UNIT TOGGLE ────────────────────────────────────────────────────────────
+function setUnit(u) {
+  unit = u;
+  const btns = document.querySelectorAll('.unit-toggle button');
+  btns[0].classList.toggle('active', u==='metric');
+  btns[1].classList.toggle('active', u==='imperial');
+  updateUnitLabels();
+  updateRaceDist();
+  if (lastResults) renderOutput(lastResults);
+}
+
+function updateUnitLabels() {
+  const wxTU = document.getElementById('wxTempUnit');
+
+  const wxSU = document.getElementById('wxSwimUnit');
+  const wxRU = document.getElementById('wxRunUnit');
+  if(wxTU) wxTU.textContent = unit==='imperial'?'°F':'°C';
+  if(wxSU) wxSU.textContent = unit==='imperial'?'/100yd':'/100m';
+  if(wxRU) wxRU.textContent = unit==='imperial'?'/mi':'/km';
+  document.getElementById('cssUnit').textContent = unit==='metric' ? '/100m' : '/100yd';
+  document.getElementById('tpaceUnit').textContent = unit==='metric' ? '/km' : '/mi';
+  document.getElementById('weightUnit').textContent = unit==='metric' ? 'kg' : 'lbs';
+  document.getElementById('customSwimUnit').textContent = unit==='metric' ? 'm' : 'yd';
+  document.getElementById('customBikeUnit').textContent = unit==='metric' ? 'km' : 'mi';
+  document.getElementById('customRunUnit').textContent = unit==='metric' ? 'km' : 'mi';
+  const bikeLbl = document.getElementById('bikePRLabel');
+  bikeLbl.textContent = unit==='metric' ? '20K Bike TT' : '12.4mi Bike TT';
+  document.getElementById('swimPRSub').textContent = unit==='metric' ? 'Derives CSS automatically' : 'Derives CSS automatically (400yd)';
+}
+
+// ─── RACE SELECTION ──────────────────────────────────────────────────────────
+function selectRace(r) {
+  selectedRace = r;
+  document.querySelectorAll('.race-pill').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+  const cf = document.getElementById('customFields');
+  cf.classList.toggle('hidden', r !== 'custom');
+  updateRaceDist();
+}
+
+function updateRaceDist() {
+  const el = document.getElementById('raceDist');
+  if (selectedRace === 'custom') { el.innerHTML = ''; return; }
+  const r = RACES[selectedRace];
+  const swimDisp = unit==='metric' ? r.swimM+'m' : Math.round(r.swimM*1.094)+'yd';
+  const bikeDisp = unit==='metric' ? r.bikeKm+'km' : (r.bikeKm*0.6214).toFixed(1)+'mi';
+  const runDisp  = unit==='metric' ? r.runKm+'km'  : (r.runKm*0.6214).toFixed(1)+'mi';
+  el.innerHTML = `<span><b>Swim</b> ${swimDisp}</span><span><b>Bike</b> ${bikeDisp}</span><span><b>Run</b> ${runDisp}</span>`;
+}
+
+// ─── SLIDERS ─────────────────────────────────────────────────────────────────
+function updateSlider(id, val, disc) {
+  const v = parseInt(val);
+  const color = disc==='swim'?'var(--swim)':disc==='bike'?'var(--bike)':'var(--run)';
+  const el = document.getElementById(id);
+  el.style.background = `linear-gradient(to right,${disc==='swim'?'var(--swim)':disc==='bike'?'var(--bike)':'var(--run)'} ${v}%,var(--border) ${v}%)`;
+  const label = v < 33 ? 'Weak' : v < 66 ? 'Intermediate' : 'Strong';
+  document.getElementById(id+'-val').textContent = label;
+}
+
+// strength factor 0–1 from slider
+function strFactor(id) { return parseInt(document.getElementById(id).value) / 100; }
+
+// ─── PARSING HELPERS ─────────────────────────────────────────────────────────
+function parseMmSs(str) {
+  if (!str) return null;
+  const parts = str.trim().split(':');
+  if (parts.length === 2) return parseInt(parts[0])*60 + parseFloat(parts[1]);
+  if (parts.length === 3) return parseInt(parts[0])*3600 + parseInt(parts[1])*60 + parseFloat(parts[2]);
+  return null;
+}
+
+function formatMmSs(secs) {
+  if (!secs || secs <= 0) return '--:--';
+  const m = Math.floor(secs/60);
+  const s = Math.round(secs%60);
+  return `${m}:${s.toString().padStart(2,'0')}`;
+}
+
+function formatHhMmSs(secs) {
+  if (!secs || secs <= 0) return '--:--:--';
+  const h = Math.floor(secs/3600);
+  const m = Math.floor((secs%3600)/60);
+  const s = Math.round(secs%60);
+  return `${h}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+}
+
+// ─── CALCULATION ──────────────────────────────────────────────────────────────
+function getRaceDistances() {
+  if (selectedRace === 'custom') {
+    let sw = parseFloat(document.getElementById('customSwim').value)||0;
+    let bk = parseFloat(document.getElementById('customBike').value)||0;
+    let rn = parseFloat(document.getElementById('customRun').value)||0;
+    if (unit === 'imperial') { sw = sw*0.9144; bk = bk*1.60934; rn = rn*1.60934; }
+    return {swimM:sw, bikeKm:bk, runKm:rn, label:'Custom', bikeIF:[0.78,0.88], swimPct:[0.85,0.91], runPct:[0.96,1.03]};
+  }
+  return RACES[selectedRace];
+}
+
+function lerp(a, b, t) { return a + (b-a)*t; }
+
+// ── BIKE POSITION / CdA ──────────────────────────────────────────────────────
+let bikePosCdA = 0.24; // default: tri bike
+const BIKE_POS = {
+  hybrid:   {CdA:0.38, label:'Hybrid / Casual', note:'CdA ≈ 0.38 — hybrid or mountain bike, upright position'},
+  road_bike:{CdA:0.30, label:'Road Bike',        note:'CdA ≈ 0.30 — road bike, averaged across hoods and drops'},
+  tri_bike: {CdA:0.24, label:'Tri Bike',         note:'CdA ≈ 0.24 — standard tri bike / aero bars'},
+  tt_aero:  {CdA:0.22, label:'TT / Full Aero',   note:'CdA ≈ 0.22 — full TT position, dialled fit'},
+};
+function setBikePos(key, el) {
+  bikePosCdA = BIKE_POS[key].CdA;
+  document.querySelectorAll('#bikePosPills .race-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('bikePosNote').textContent = BIKE_POS[key].note;
+}
+
+// ── BIKE PHYSICS (module-level so switchTab can use them too) ──────────────
+// P = (0.5 × CdA × ρ × v²  +  Crr × m × g) × v / eta
+// Road bike on hoods: CdA=0.32, rho=1.225 kg/m³, Crr=0.004, m=82 kg, eta=0.975
+function wattsToKph(watts, CdA) {
+  CdA = CdA || bikePosCdA;
+  const rho=1.225, Crr=0.004, m=82, g=9.81, eta=0.975;
+  let v = 8;
+  for (let i=0;i<60;i++) {
+    const Ptotal = (0.5*CdA*rho*v*v*v + Crr*m*g*v) / eta;
+    const dP = (1.5*CdA*rho*v*v + Crr*m*g) / eta;
+    const dv = (Ptotal - watts) / dP;
+    v -= dv;
+    if (Math.abs(dv) < 0.00001) break;
+  }
+  return Math.max(v * 3.6, 1);
+}
+
+function kphToWatts(kph, CdA) {
+  CdA = CdA || bikePosCdA;
+  const v = kph / 3.6;
+  const rho=1.225, Crr=0.004, m=82, g=9.81, eta=0.975;
+  return ((0.5*CdA*rho*v*v + Crr*m*g) * v) / eta;
+}
+
+function calculate() {
+  const r = getRaceDistances();
+  const sf = strFactor('swim-str');
+  const bf = strFactor('bike-str');
+  const rf = strFactor('run-str');
+
+  // ── SWIM ──
+  let cssSecsPer100 = null;
+  const cssRaw = document.getElementById('css').value;
+  const swimPRRaw = document.getElementById('swimPR').value;
+
+  if (cssRaw) {
+    cssSecsPer100 = parseMmSs(cssRaw);
+  } else if (swimPRRaw) {
+    const pr400s = parseMmSs(swimPRRaw);
+    if (pr400s) cssSecsPer100 = pr400s / 4;
+  }
+
+  let swimPacePer100 = null, swimTime = null;
+  if (cssSecsPer100) {
+    const pct = lerp(r.swimPct[0], r.swimPct[1], sf);
+    swimPacePer100 = cssSecsPer100 / pct;
+    swimTime = (r.swimM / 100) * swimPacePer100;
+  }
+
+  // ── BIKE ──
+  let ftpW = parseFloat(document.getElementById('ftp').value) || null;
+  const bikePRRaw = document.getElementById('bikePR').value;
+  if (!ftpW && bikePRRaw) {
+    const prSecs = parseMmSs(bikePRRaw);
+    if (prSecs) {
+      // 20K TT distance (metric) or 12.4mi ≈ 20km — same either way
+      const ttKph = 20 / (prSecs / 3600);
+      const ttWatts = kphToWatts(ttKph);
+      ftpW = Math.round(ttWatts * 0.95); // 20K TT ≈ ~105% FTP; ×0.95 → FTP
+    }
+  }
+
+  let bikeTargetW = null, bikeIF = null, bikeTime = null, bikeSpeedKph = null;
+  if (ftpW) {
+    const ifTarget = lerp(r.bikeIF[0], r.bikeIF[1], bf);
+    bikeTargetW = Math.round(ftpW * ifTarget);
+    bikeIF = ifTarget;
+    bikeSpeedKph = wattsToKph(bikeTargetW);
+    bikeTime = (r.bikeKm / bikeSpeedKph) * 3600;
+  }
+
+  // ── RUN ──
+  // All internal pace math in seconds-per-km.
+  // If imperial, user enters per-mile → convert to per-km on intake.
+  let tpaceSecsPkm = null;
+  const tpaceRaw = document.getElementById('tpace').value;
+  const runPRRaw = document.getElementById('runPR').value;
+  if (tpaceRaw) {
+    const parsed = parseMmSs(tpaceRaw);
+    // imperial input is per-mile; convert to per-km (/1.60934)
+    tpaceSecsPkm = (parsed && unit === 'imperial') ? parsed / 1.60934 : parsed;
+  } else if (runPRRaw) {
+    const pr5k = parseMmSs(runPRRaw);
+    if (pr5k) {
+      // 5K is always 5km; derive per-km pace then add 5% for threshold
+      tpaceSecsPkm = (pr5k / 5) * 1.05;
+    }
+  }
+
+  let runPacePerKm = null, runTime = null;
+  if (tpaceSecsPkm) {
+    const pct = lerp(r.runPct[0], r.runPct[1], rf);
+    runPacePerKm = tpaceSecsPkm / pct;
+    runTime = r.runKm * runPacePerKm;
+  }
+
+  // ── HR ──
+  let thrBpm = parseFloat(document.getElementById('thr').value) || null;
+
+  // ── WEIGHT ──
+  let weightKg = parseFloat(document.getElementById('weight').value) || null;
+  if (weightKg && unit === 'imperial') weightKg = weightKg * 0.453592;
+  const wpkg = (bikeTargetW && weightKg) ? (bikeTargetW/weightKg).toFixed(2) : null;
+
+  // ── T TIMES (estimated) ──
+  const t1 = selectedRace==='ironman'?300:selectedRace==='703'?180:90;
+  const t2 = selectedRace==='ironman'?180:selectedRace==='703'?90:55;
+  const totalTime = (swimTime||0)+(bikeTime||0)+(runTime||0)+t1+t2;
+
+  // ── RISK FLAG ──
+  let riskLevel = 'ok', riskMsg = '';
+  if (bikeIF) {
+    const bikeUpperIF = r.bikeIF[1];
+    if (bikeIF > bikeUpperIF + 0.02) {
+      riskLevel = 'warning';
+      riskMsg = `Your bike IF (${(bikeIF*100).toFixed(0)}% FTP) exceeds the recommended ceiling for this distance. Vleck et al. (2006) found athletes who over-bike lose 8–15% on the run. Consider dialing back 2–3%.`;
+    } else if (bikeIF > bikeUpperIF) {
+      riskLevel = 'warning';
+      riskMsg = `Your bike IF (${(bikeIF*100).toFixed(0)}% FTP) is slightly above the recommended range for this distance. You may be fine, but watch your early run pace.`;
+    } else {
+      riskMsg = `Bike IF (${(bikeIF*100).toFixed(0)}% FTP) is within the recommended range for this distance — you should have the legs to hit your run targets.`;
+    }
+  }
+
+  lastResults = {r, swimPacePer100, swimTime, ftpW, bikeTargetW, bikeIF, bikeTime, bikeSpeedKph,
+    runPacePerKm, runTime, thrBpm, wpkg, t1, t2, totalTime, riskLevel, riskMsg, sf, bf, rf, cssSecsPer100, tpaceSecsPkm};
+  renderOutput(lastResults);
+}
+
+// ─── RENDER OUTPUT ────────────────────────────────────────────────────────────
+function renderOutput(d) {
+  const allRaces = ['sprint','olympic','703','ironman'];
+  const tabs = document.getElementById('distTabs');
+  tabs.innerHTML = allRaces.map(key => {
+    const lbl = RACES[key].label;
+    const act = key === selectedRace || (selectedRace==='custom' && key==='olympic') ? ' active' : '';
+    return `<button class="dist-tab${act}" onclick="switchTab('${key}',this)">${lbl}</button>`;
+  }).join('');
+  if (selectedRace === 'custom') {
+    tabs.innerHTML += `<button class="dist-tab active">Custom</button>`;
+  }
+
+  renderTab(d);
+  document.getElementById('outputSection').classList.add('visible');
+  document.getElementById('outputTitle').textContent = `Your Target Paces — ${d.r.label}`;
+  setTimeout(()=>document.getElementById('outputSection').scrollIntoView({behavior:'smooth',block:'start'}),100);
+}
+
+function switchTab(key, el) {
+  document.querySelectorAll('.dist-tab').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  if (!lastResults) return;
+  const r2 = RACES[key];
+  const sf = lastResults.sf, bf = lastResults.bf, rf = lastResults.rf;
+  const cssS = lastResults.cssSecsPer100;
+  const tp = lastResults.runPacePerKm ? lastResults.runPacePerKm * lerp(r2.runPct[0],r2.runPct[1],rf) : null;
+
+  let swimPacePer100=null,swimTime=null;
+  if(cssS){const pct=lerp(r2.swimPct[0],r2.swimPct[1],sf);swimPacePer100=cssS/pct;swimTime=(r2.swimM/100)*swimPacePer100;}
+  let bikeTargetW=null,bikeIF=null,bikeTime=null,bikeSpeedKph=null;
+  if(lastResults.ftpW){bikeIF=lerp(r2.bikeIF[0],r2.bikeIF[1],bf);bikeTargetW=Math.round(lastResults.ftpW*bikeIF);bikeSpeedKph=wattsToKph(bikeTargetW);bikeTime=(r2.bikeKm/bikeSpeedKph)*3600;}
+  let runPacePerKm=null,runTime=null;
+  if(tp){runPacePerKm=tp/lerp(r2.runPct[0],r2.runPct[1],rf)*lerp(r2.runPct[0],r2.runPct[1],rf);runPacePerKm=tp?lastResults.runPacePerKm*(lerp(lastResults.r.runPct[0],lastResults.r.runPct[1],rf)/lerp(r2.runPct[0],r2.runPct[1],rf)):null;
+  runTime=runPacePerKm?r2.runKm*runPacePerKm:null;}
+  const t1=key==='ironman'?300:key==='703'?180:90;
+  const t2=key==='ironman'?180:key==='703'?90:55;
+  const totalTime=(swimTime||0)+(bikeTime||0)+(runTime||0)+t1+t2;
+  let riskLevel='ok',riskMsg='';
+  if(bikeIF){if(bikeIF>0.92&&r2.runKm>=10){riskLevel='warning';riskMsg=`Your bike IF (${(bikeIF*100).toFixed(0)}% FTP) is high for this distance. Consider dropping 2–3%.`;}else{riskMsg=`Bike IF (${(bikeIF*100).toFixed(0)}% FTP) is within the recommended range.`;}}
+
+  const d2={...lastResults,r:r2,swimPacePer100,swimTime,bikeTargetW,bikeIF,bikeTime,bikeSpeedKph,runPacePerKm,runTime,t1,t2,totalTime,riskLevel,riskMsg};
+  renderTab(d2);
+  document.getElementById('outputTitle').textContent=`Your Target Paces — ${r2.label}`;
+}
+
+function renderTab(d) {
+  const {r,swimPacePer100,swimTime,ftpW,bikeTargetW,bikeIF,bikeTime,bikeSpeedKph,runPacePerKm,runTime,thrBpm,wpkg,t1,t2,totalTime,riskLevel,riskMsg} = d;
+
+  // unit conversions for display
+  const swimPaceDisp = unit==='imperial' ? formatMmSs((swimPacePer100||0)*0.9144) : formatMmSs(swimPacePer100);
+  const swimPaceUnit = unit==='imperial' ? '/100yd' : '/100m';
+  const swimRangeLo = unit==='imperial' ? formatMmSs((d.cssSecsPer100||0)/r.swimPct[1]*0.9144) : formatMmSs((d.cssSecsPer100||0)/r.swimPct[1]);
+  const swimRangeHi = unit==='imperial' ? formatMmSs((d.cssSecsPer100||0)/r.swimPct[0]*0.9144) : formatMmSs((d.cssSecsPer100||0)/r.swimPct[0]);
+
+  const runPaceDisp = unit==='imperial' ? formatMmSs((runPacePerKm||0)*1.60934) : formatMmSs(runPacePerKm);
+  const runPaceUnit = unit==='imperial' ? '/mi' : '/km';
+
+  const bikeSpeedDisp = bikeSpeedKph ? (unit==='imperial' ? (bikeSpeedKph*0.6214).toFixed(1)+' mph' : bikeSpeedKph.toFixed(1)+' kph') : '--';
+
+  const hasSwim = swimPacePer100 && swimPacePer100 > 0;
+  const hasBike = bikeTargetW && bikeTargetW > 0;
+  const hasRun  = runPacePerKm && runPacePerKm > 0;
+
+  // HR zones
+  let hrSwim='--', hrBike='--', hrRun='--';
+  if (thrBpm) {
+    hrSwim = `${Math.round(thrBpm*0.84)}–${Math.round(thrBpm*0.89)} bpm`;
+    hrBike = `${Math.round(thrBpm*0.88)}–${Math.round(thrBpm*0.96)} bpm`;
+    hrRun  = `${Math.round(thrBpm*0.90)}–${Math.round(thrBpm*0.98)} bpm`;
+  }
+
+  document.getElementById('outputContent').innerHTML = `
+    <div class="pace-grid">
+      <div class="pace-card">
+        <div class="pace-disc-label"><div class="pace-dot" style="background:var(--swim)"></div><div class="pace-name">Swim</div></div>
+        <div class="pace-main">${hasSwim ? swimPaceDisp : '--:--'}</div>
+        <div class="pace-unit">${swimPaceUnit}</div>
+        ${hasSwim ? `<div class="pace-range">Range: ${swimRangeLo} – ${swimRangeHi}</div><div class="pace-pct">${Math.round(lerp(r.swimPct[0],r.swimPct[1],d.sf)*100)}% of CSS</div>` : '<div class="pace-range" style="color:var(--subtle)">Enter CSS or swim PR</div>'}
+      </div>
+      <div class="pace-card">
+        <div class="pace-disc-label"><div class="pace-dot" style="background:var(--bike)"></div><div class="pace-name">Bike</div></div>
+        <div class="pace-main">${hasBike ? bikeTargetW+'W' : '--'}</div>
+        <div class="pace-unit">${hasBike ? bikeSpeedDisp+' target' : 'target power'}</div>
+        ${hasBike ? `<div class="pace-range">${Math.round(r.bikeIF[0]*100)}–${Math.round(r.bikeIF[1]*100)}% FTP · ${(bikeIF*100).toFixed(0)}% target</div><div class="pace-pct">${wpkg?wpkg+' W/kg · ':''}CdA ${bikePosCdA.toFixed(2)}</div>` : '<div class="pace-range" style="color:var(--subtle)">Enter FTP or bike TT</div>'}
+      </div>
+      <div class="pace-card">
+        <div class="pace-disc-label"><div class="pace-dot" style="background:var(--run)"></div><div class="pace-name">Run</div></div>
+        <div class="pace-main">${hasRun ? runPaceDisp : '--:--'}</div>
+        <div class="pace-unit">${runPaceUnit}</div>
+        ${(()=>{
+          if(!hasRun) return '<div class="pace-range" style="color:var(--subtle)">Enter threshold pace or 5K PR</div>';
+          const pct = lerp(r.runPct[0],r.runPct[1],d.rf);
+          const diff = pct >= 1 ? '+'+((pct-1)*100).toFixed(0)+'% faster than threshold' : ((1-pct)*100).toFixed(0)+'% slower than threshold';
+          const loDisp = unit==='imperial' ? formatMmSs(d.tpaceSecsPkm/r.runPct[1]*1.60934) : formatMmSs(d.tpaceSecsPkm/r.runPct[1]);
+          const hiDisp = unit==='imperial' ? formatMmSs(d.tpaceSecsPkm/r.runPct[0]*1.60934) : formatMmSs(d.tpaceSecsPkm/r.runPct[0]);
+          return `<div class="pace-range">Range: ${loDisp} – ${hiDisp}</div><div class="pace-pct">${diff}</div>`;
+        })()}
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-title">Projected split breakdown</div>
+      <table class="split-table" id="splitTable">
+        <tr><td>Swim (${unit==='imperial'?Math.round(r.swimM*1.094)+'yd':r.swimM+'m'})</td><td>${hasSwim ? formatMmSs(swimTime) : '--:--'}</td></tr>
+        <tr><td>T1 (est.)</td><td>${formatMmSs(t1)}</td></tr>
+        <tr><td>Bike (${unit==='imperial'?(r.bikeKm*0.6214).toFixed(1)+'mi':r.bikeKm+'km'})</td><td>${hasBike ? formatHhMmSs(bikeTime) : '--:--'}</td></tr>
+        <tr><td>T2 (est.)</td><td>${formatMmSs(t2)}</td></tr>
+        <tr><td>Run (${unit==='imperial'?(r.runKm*0.6214).toFixed(1)+'mi':r.runKm+'km'})</td><td>${hasRun ? formatHhMmSs(runTime) : '--:--'}</td></tr>
+        <tr class="total"><td>Projected finish</td><td>${(hasSwim||hasBike||hasRun) ? formatHhMmSs(totalTime) : '--:--:--'}</td></tr>
+      </table>
+    </div>
+
+    ${thrBpm ? `
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-title">Heart rate targets</div>
+      <div class="hr-grid">
+        <div class="hr-card"><div class="hr-label" style="color:var(--swim)">Swim</div><div class="hr-val">${hrSwim}</div></div>
+        <div class="hr-card"><div class="hr-label" style="color:var(--bike)">Bike</div><div class="hr-val">${hrBike}</div></div>
+        <div class="hr-card"><div class="hr-label" style="color:var(--run)">Run</div><div class="hr-val">${hrRun}</div></div>
+      </div>
+    </div>` : ''}
+
+    ${riskMsg ? `
+    <div class="risk-banner ${riskLevel}">
+      <div class="risk-icon">${riskLevel==='warning'?'⚠':'✓'}</div>
+      <div class="risk-text">${riskMsg}</div>
+    </div>` : ''}
+
+    <div class="citation">
+      <b>Pacing science:</b> Run targets derived from Daniels/Coggan race-pace equivalents with a tri fatigue discount. Threshold ≈ 60-min race pace; Sprint run targets 10–13% faster than threshold (5K effort –2%), Olympic at threshold to 6% faster (10K effort –3%), 70.3 at 92–97% of threshold (HM effort –5%), Ironman 83–90% of threshold (marathon effort –8%). Bike IF from Friel's <i>Triathlete's Training Bible</i>. CSS method per Olbrecht.
+    </div>
+  `;
+}
+
+// ─── COPY SPLITS ──────────────────────────────────────────────────────────────
+function copyTable() {
+  const tbl = document.getElementById('splitTable');
+  if (!tbl) return;
+  let text = `USA TRIATHLON — RACE PACE TARGETS\n\n`;
+  tbl.querySelectorAll('tr').forEach(row => {
+    const cells = row.querySelectorAll('td');
+    if (cells.length === 2) text += `${cells[0].textContent.trim().padEnd(28)}${cells[1].textContent.trim()}\n`;
+  });
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn = document.getElementById('copyBtnText');
+    btn.textContent = 'Copied!';
+    setTimeout(()=>btn.textContent='Copy splits',2000);
+  });
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+updateRaceDist();
+updateUnitLabels();
+setUnit('imperial');
+updateSlider('swim-str', 25, 'swim');
+updateSlider('bike-str', 65, 'bike');
+updateSlider('run-str',  50, 'run');
+// ─── TOOL TAB SWITCHING ───────────────────────────────────────────────────────
+function switchToolTab(key, el) {
+  document.querySelectorAll('.tool-tab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tool-pane').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('pane-'+key).classList.add('active');
+}
+
+// ─── UPGRADE TAB ──────────────────────────────────────────────────────────────
+let upgradePos = {cur:'hybrid', up:'tri_bike'};
+
+function setUpgradePos(side, key, el) {
+  upgradePos[side] = key;
+  const pillsId = side==='cur' ? 'curPosPills' : 'upPosPills';
+  document.querySelectorAll('#'+pillsId+' .race-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  calcUpgrade();
+}
+
+function fmtSaving(secs) {
+  if (secs <= 0) return '—';
+  const m = Math.floor(secs/60);
+  const s = Math.round(secs%60);
+  if (m === 0) return s+'s';
+  return m+'m ' + (s > 0 ? s+'s' : '');
+}
+
+function calcUpgrade() {
+  const ftpEl = document.getElementById('upFtp');
+  const ifEl  = document.getElementById('upIF');
+  const ftp = parseFloat(ftpEl.value);
+  const IF  = parseFloat(ifEl.value) || 0.82;
+  if (!ftp || ftp <= 0) { document.getElementById('upgradeOutput').style.display='none'; return; }
+
+  const watts = ftp * IF;
+  const curCdA = BIKE_POS[upgradePos.cur].CdA;
+  const upCdA  = BIKE_POS[upgradePos.up].CdA;
+
+  if (curCdA <= upCdA) {
+    document.getElementById('upgradeOutput').style.display='none';
+    document.getElementById('cdaNote').textContent = 'Select a faster position in the "Upgraded to" column to see gains.';
+    document.getElementById('cdaNote').style.display='block';
+    return;
+  }
+
+  const races = [
+    {key:'sprint',  label:'Sprint',  bikeKm:20,   emoji:''},
+    {key:'olympic', label:'Olympic', bikeKm:40,   emoji:''},
+    {key:'703',     label:'70.3',    bikeKm:90.12,  emoji:''},
+    {key:'ironman', label:'Ironman', bikeKm:180.25, emoji:''},
+  ];
+
+  const curSpeedKph = wattsToKph(watts, curCdA);
+  const upSpeedKph  = wattsToKph(watts, upCdA);
+  const curSpeedMph = curSpeedKph * 0.6214;
+  const upSpeedMph  = upSpeedKph  * 0.6214;
+
+  // watt equivalent: how many extra watts in cur position = same speed as upgrade
+  function kphToWattsLocal(kph, CdA) {
+    const v=kph/3.6, rho=1.225, Crr=0.004, m=82, g=9.81, eta=0.975;
+    return ((0.5*CdA*rho*v*v + Crr*m*g)*v)/eta;
+  }
+  const wattEquivNeeded = Math.round(kphToWattsLocal(upSpeedKph, curCdA) - watts);
+
+  let totalSavingSecs = 0;
+  let rowsHtml = '';
+
+  races.forEach(r => {
+    const curTimeSecs = (r.bikeKm / curSpeedKph) * 3600;
+    const upTimeSecs  = (r.bikeKm / upSpeedKph)  * 3600;
+    const savingSecs  = curTimeSecs - upTimeSecs;
+    totalSavingSecs  += savingSecs;
+
+    const curTimeDisp = unit==='imperial'
+      ? formatHhMmSs((r.bikeKm/curSpeedKph)*3600)
+      : formatHhMmSs((r.bikeKm/curSpeedKph)*3600);
+    const upTimeDisp = formatHhMmSs(upTimeSecs);
+    const distDisp = unit==='imperial'
+      ? (r.bikeKm*0.6214).toFixed(1)+'mi'
+      : r.bikeKm+'km';
+
+    rowsHtml += `
+      <div class="gain-row">
+        <div>
+          <div class="gain-dist">${r.label} <span style="font-weight:400;color:var(--muted);font-size:12px">${distDisp} bike</span></div>
+          <div class="gain-detail">${unit==='imperial'?curSpeedMph.toFixed(1):curSpeedKph.toFixed(1)} ${unit==='imperial'?'mph':'kph'} → ${unit==='imperial'?upSpeedMph.toFixed(1):upSpeedKph.toFixed(1)} ${unit==='imperial'?'mph':'kph'}</div>
+        </div>
+        <div class="gain-badge positive">
+          −${fmtSaving(savingSecs)}<br>
+          <sub style="color:var(--muted)">${upTimeDisp}</sub>
+        </div>
+      </div>`;
+  });
+
+  document.getElementById('gainRows').innerHTML = rowsHtml;
+  document.getElementById('upgradeOutput').style.display = 'block';
+
+  // Hero
+  const heroM = Math.floor(totalSavingSecs/60);
+  const heroS = Math.round(totalSavingSecs%60);
+  document.getElementById('heroSaving').textContent = heroM+'m '+(heroS>0?heroS+'s':'');
+  document.getElementById('heroSub').textContent =
+    `${BIKE_POS[upgradePos.cur].label} → ${BIKE_POS[upgradePos.up].label} at ${Math.round(watts)}W (${(IF*100).toFixed(0)}% FTP)`;
+
+  // Watt equiv
+  document.getElementById('wattEquiv').innerHTML =
+    `<b>Watt equivalent:</b> To match this speed gain without upgrading your position, you'd need to produce an extra <b>${wattEquivNeeded}W</b> in your current setup — that's a ${Math.round(wattEquivNeeded/ftp*100)}% FTP increase.`;
+
+  // CdA note
+  document.getElementById('cdaNote').textContent =
+    `CdA ${curCdA.toFixed(2)} → ${upCdA.toFixed(2)}  ·  ${unit==='imperial'?curSpeedMph.toFixed(1)+' mph → '+upSpeedMph.toFixed(1)+' mph':curSpeedKph.toFixed(1)+' kph → '+upSpeedKph.toFixed(1)+' kph'}  at ${Math.round(watts)}W`;
+  document.getElementById('cdaNote').style.display = 'block';
+}
+
+// ─── MARGINAL GAINS ───────────────────────────────────────────────────────────
+const GAINS_ITEMS = [
+  {id:'aero_helmet',  name:'Aero helmet',        cda:0.014, note:'vs. road helmet', source:'Wind tunnel avg'},
+  {id:'deep_wheels',  name:'Deep section wheels', cda:0.015, note:'60mm+ vs. box rim', source:'~8–16W equiv'},
+  {id:'skinsuit',     name:'Skinsuit',            cda:0.012, note:'vs. jersey + shorts', source:'~6–10W equiv'},
+  {id:'shoe_covers',  name:'Aero shoe covers',    cda:0.005, note:'vs. open shoes', source:'~3–6W equiv'},
+  {id:'aero_socks',   name:'Aero socks',          cda:0.004, note:'vs. bare ankles', source:'~2–5W equiv'},
+  {id:'shaved_legs',  name:'Shaved legs',         cda:0.007, note:'vs. unshaved', source:'Borszcz et al.'},
+  {id:'aero_bars',    name:'Clip-on aero bars',   cda:0.048, note:'road bike → aero position', source:'~30–45W equiv'},
+  {id:'aero_frame',   name:'Aero frame',          cda:0.018, note:'vs. standard road frame', source:'~12–20W equiv'},
+];
+
+let gainsRace = 'olympic';
+// checked = items athlete already HAS (we show savings for unchecked)
+const gainsChecked = new Set(['aero_helmet','skinsuit','shaved_legs']);
+
+function setGainsRace(key, el) {
+  gainsRace = key;
+  document.querySelectorAll('#gainRacePills .race-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  renderGains();
+}
+
+function toggleGain(id) {
+  if (gainsChecked.has(id)) gainsChecked.delete(id);
+  else gainsChecked.add(id);
+  renderGainsGrid();
+  calcGainsSaving();
+}
+
+function renderGainsGrid() {
+  const grid = document.getElementById('gainsGrid');
+  grid.innerHTML = GAINS_ITEMS.map(g => {
+    const has = gainsChecked.has(g.id);
+    return `<div class="gain-item${has?' checked':''}" onclick="toggleGain('${g.id}')">
+      <input type="checkbox" ${has?'checked':''} onclick="event.stopPropagation();toggleGain('${g.id}')">
+      <div class="gain-item-body">
+        <div class="gain-item-name">${g.name}</div>
+        <div class="gain-item-stat">${g.note} · ${g.source}</div>
+        <div class="gain-item-cda">${has ? '✓ You have this' : 'ΔCdA −'+g.cda.toFixed(3)}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function calcGainsSaving() {
+  // Sum CdA of unchecked items (things athlete doesn't have yet)
+  let totalCdaDelta = 0;
+  GAINS_ITEMS.forEach(g => { if (!gainsChecked.has(g.id)) totalCdaDelta += g.cda; });
+
+  const bar = document.getElementById('gainsTotalBar');
+  if (totalCdaDelta < 0.001) { bar.style.display='none'; return; }
+
+  // Baseline: 200W, CdA 0.30 road bike
+  const baseW = 200;
+  const baseCdA = 0.30;
+  const improvedCdA = Math.max(baseCdA - totalCdaDelta, 0.18);
+  const baseSpeedKph   = wattsToKph(baseW, baseCdA);
+  const improvedSpeedKph = wattsToKph(baseW, improvedCdA);
+
+  const raceKm = {sprint:20, olympic:40, '703':90.12, ironman:180.25}[gainsRace];
+  const baseSecs = (raceKm / baseSpeedKph) * 3600;
+  const newSecs  = (raceKm / improvedSpeedKph) * 3600;
+  const saving   = baseSecs - newSecs;
+
+  bar.style.display = 'flex';
+  document.getElementById('gainsTotalTime').textContent = '−' + fmtSaving(saving);
+  document.getElementById('gainsTotalCda').textContent =
+    'ΔCdA −'+totalCdaDelta.toFixed(3)+' · '+baseSpeedKph.toFixed(1)+' → '+improvedSpeedKph.toFixed(1)+' kph';
+  document.getElementById('gainsTotalDist').textContent =
+    {sprint:'Sprint 20km bike',olympic:'Olympic 40km bike','703':'70.3 56mi bike',ironman:'Ironman 112mi bike'}[gainsRace];
+}
+
+function renderGains() {
+  renderGainsGrid();
+  calcGainsSaving();
+}
+
+// ─── SHOE COMPARISON ──────────────────────────────────────────────────────────
+const SHOES = [
+  {id:'training',  name:'Training shoe',      pct:0,    brands:'Brooks Ghost, ASICS Gel-Nimbus, Nike Pegasus'},
+  {id:'race_flat', name:'Traditional race flat', pct:0.008, brands:'Saucony Kinvara, Nike Streak, Adidas Boston'},
+  {id:'mid_carbon',name:'Mid-tier carbon',    pct:0.020, brands:'Adidas Boston 12, Nike Vomero 18, ASICS Metaspeed'},
+  {id:'super_shoe',name:'Super shoe',         pct:0.035, brands:'Nike Vaporfly, Adidas Adizero Pro, Saucony Endorphin Pro'},
+  {id:'top_carbon',name:'Top-tier carbon',    pct:0.040, brands:'Nike Alphafly, Adidas Adizero Evo, Saucony Endorphin Elite'},
+];
+
+let curShoe = 'race_flat', upShoe = 'super_shoe';
+
+function buildShoePickers() {
+  ['cur','up'].forEach(side => {
+    const el = document.getElementById(side+'ShoePicker');
+    el.innerHTML = SHOES.map(s => {
+      const isCur = side==='cur' && s.id===curShoe;
+      const isUp  = side==='up'  && s.id===upShoe;
+      const cls   = isCur ? 'shoe-card selected' : isUp ? 'shoe-card selected-upgrade' : 'shoe-card';
+      return `<div class="${cls}" onclick="selectShoe('${side}','${s.id}')">
+        <div class="shoe-name">${s.name}</div>
+        <div class="shoe-brands">${s.brands}</div>
+        <div class="shoe-pct">${s.pct===0 ? 'Baseline' : '+'+Math.round(s.pct*100)+'% economy'}</div>
+      </div>`;
+    }).join('');
+  });
+}
+
+function selectShoe(side, id) {
+  if (side==='cur') curShoe=id; else upShoe=id;
+  buildShoePickers();
+  calcShoeSaving();
+}
+
+function calcShoeSaving() {
+  const cur = SHOES.find(s=>s.id===curShoe);
+  const up  = SHOES.find(s=>s.id===upShoe);
+  const out = document.getElementById('shoeOutput');
+  if (!cur || !up || up.pct <= cur.pct) { out.style.display='none'; return; }
+
+  const delta = up.pct - cur.pct; // e.g. 0.027
+  // Economy improvement → pace improvement (same oxygen cost, faster pace)
+  // Improved pace = base pace / (1 + delta)
+  const races = [
+    {label:'Sprint',   runKm:5,     t:selectedRace},
+    {label:'Olympic',  runKm:10},
+    {label:'70.3',     runKm:21.08},
+    {label:'Ironman',  runKm:42.16},
+  ];
+
+  // Use a representative 6:30/mi threshold pace if no pace entered
+  const wxRunEl = document.getElementById('wxRunPace');
+  let basePacePerKm = 242.3; // 6:30/mi default
+  if (wxRunEl && wxRunEl.value) {
+    const p = parseMmSs(wxRunEl.value);
+    if (p) basePacePerKm = unit==='imperial' ? p/1.60934 : p;
+  }
+
+  let totalSaving = 0;
+  let rowsHtml = '';
+  races.forEach(r => {
+    const baseTime = r.runKm * basePacePerKm;
+    const newPacePerKm = basePacePerKm / (1 + delta);
+    const newTime  = r.runKm * newPacePerKm;
+    const saving   = baseTime - newTime;
+    totalSaving   += saving;
+    const distDisp = unit==='imperial' ? (r.runKm*0.6214).toFixed(1)+'mi' : r.runKm+'km';
+    const newPaceDisp = unit==='imperial' ? formatMmSs(newPacePerKm*1.60934) : formatMmSs(newPacePerKm);
+    const basePaceDisp= unit==='imperial' ? formatMmSs(basePacePerKm*1.60934) : formatMmSs(basePacePerKm);
+    rowsHtml += `<div class="gain-row">
+      <div>
+        <div class="gain-dist">${r.label} <span style="font-weight:400;color:var(--muted);font-size:12px">${distDisp} run</span></div>
+        <div class="gain-detail">${basePaceDisp} → ${newPaceDisp} ${unit==='imperial'?'/mi':'/km'}</div>
+      </div>
+      <div class="gain-badge positive">−${fmtSaving(saving)}</div>
+    </div>`;
+  });
+
+  document.getElementById('shoeRows').innerHTML = rowsHtml;
+  document.getElementById('shoeHero').innerHTML = `
+    <div class="upgrade-hero-label">${cur.name} → ${up.name}</div>
+    <div class="upgrade-hero-val">−${fmtSaving(totalSaving)}</div>
+    <div class="upgrade-hero-sub">+${Math.round(delta*100)}% running economy across all four distances</div>`;
+  out.style.display = 'block';
+}
+
+// ─── WEATHER TAB ─────────────────────────────────────────────────────────────
+let wxRaceKey = 'olympic', wxBikePos = 'tri_bike';
+
+
+function setWxRace(k, el) {
+  wxRaceKey = k;
+  document.querySelectorAll('#wxRacePills .race-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  calcWeather();
+}
+function setWxBike(k, el) {
+  wxBikePos = k;
+  document.querySelectorAll('#wxBikePills .race-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  calcWeather();
+}
+
+function calcWeather() {
+  const highRaw   = parseFloat(document.getElementById('wxTempHigh').value);
+  const startHour = parseFloat(document.getElementById('wxStartHour').value) || 7;
+  const humidity  = parseFloat(document.getElementById('wxHumidity').value) || 50;
+
+  if (isNaN(highRaw) || document.getElementById('wxTempHigh').value === '') {
+    document.getElementById('wxOutput').style.display='none'; return;
+  }
+
+  // ── DAILY TEMPERATURE CURVE (Parton & Logan 1981) ───────────────────────
+  // Sinusoidal model: min ~6am, max ~3pm. T_min ≈ T_max − 18°F
+  const tMaxF = unit==='imperial' ? highRaw : highRaw*9/5+32;
+  const tMinF = tMaxF - 18;
+  const H_MIN = 6, H_MAX = 15;
+  function tempAtHour(h) {
+    const tAvg = (tMaxF + tMinF) / 2;
+    const amp  = (tMaxF - tMinF) / 2;
+    const norm = ((h - H_MIN) % 24 + 24) % 24;
+    return tAvg - amp * Math.cos((norm / (H_MAX - H_MIN)) * Math.PI);
+  }
+
+  // ── SEGMENT DURATIONS ───────────────────────────────────────────────────
+  // Use actual computed times from CSS/FTP inputs where available
+  const SEG_FALLBACK = {
+    sprint:  {swim:0.20, bike:0.65, run:0.35},
+    olympic: {swim:0.38, bike:1.25, run:0.85},
+    '703':   {swim:0.60, bike:3.10, run:2.20},
+    ironman: {swim:1.25, bike:6.50, run:5.00},
+  };
+  const T1 = 0.08, T2 = 0.06;
+  const fallback = SEG_FALLBACK[wxRaceKey];
+
+  const wxCssEl  = document.getElementById('wxSwimPace');
+  const wxFtpEl  = document.getElementById('wxFtp');
+  const wxRunEl  = document.getElementById('wxRunPace');
+  const wxFtpVal = parseFloat(wxFtpEl.value) || null;
+  const r        = RACES[wxRaceKey];
+  const CdA      = BIKE_POS[wxBikePos].CdA;
+
+  let actualSwimHrs = null;
+  if (wxCssEl.value) {
+    const css = parseMmSs(wxCssEl.value);
+    if (css) {
+      const IF_swim = {sprint:0.97,olympic:0.91,'703':0.85,ironman:0.81}[wxRaceKey];
+      actualSwimHrs = ((r.swimM / 100) * (css / IF_swim)) / 3600;
+    }
+  }
+
+  let actualBikeHrs = null;
+  if (wxFtpVal) {
+    const IF_bike = {sprint:0.95,olympic:0.86,'703':0.80,ironman:0.70}[wxRaceKey];
+    actualBikeHrs = r.bikeKm / wattsToKph(wxFtpVal * IF_bike, CdA);
+  }
+
+  let actualRunHrs = null;
+  if (wxRunEl.value) {
+    const p = parseMmSs(wxRunEl.value);
+    if (p) {
+      const threshPkm = unit==='imperial' ? p/1.60934 : p;
+      const runPctMid = {sprint:1.095,olympic:1.03,'703':0.945,ironman:0.865}[wxRaceKey];
+      const racePkm   = threshPkm / runPctMid;
+      actualRunHrs    = (r.runKm * racePkm) / 3600;
+    }
+  }
+
+  const swimHrs = actualSwimHrs || fallback.swim;
+  const bikeHrs = actualBikeHrs || fallback.bike;
+  const runHrs  = actualRunHrs  || fallback.run;
+  const usingActual = !!(actualSwimHrs || actualBikeHrs);
+
+  const bikeStartH = startHour + swimHrs + T1;
+  const runStartH  = bikeStartH + bikeHrs + T2;
+  const swimMidH   = startHour + swimHrs / 2;
+  const bikeMidH   = bikeStartH + bikeHrs / 2;
+
+  const swimTempF = tempAtHour(swimMidH);
+  const bikeTempF = tempAtHour(bikeMidH);
+
+  // Run: front-weighted average (early miles in peak heat drive the penalty)
+  function frontWeightedRunTemp(rsH, durHrs) {
+    const steps = Math.ceil(durHrs * 10);
+    let wSum=0, tSum=0;
+    for (let i=0; i<=steps; i++) {
+      const w = Math.exp(-i * 0.2);
+      tSum += tempAtHour(rsH + i*0.1) * w;
+      wSum += w;
+    }
+    return tSum / wSum;
+  }
+  const runTempF      = frontWeightedRunTemp(runStartH, runHrs);
+  const runStartTempF = tempAtHour(runStartH);
+  const priorRunHrs   = swimHrs + T1 + bikeHrs + T2;
+
+  // ── HEAT PENALTY FUNCTION ────────────────────────────────────────────────
+  // Non-linear, duration-scaled. Based on Ely et al. 2007.
+  function heatPenaltyPct(tF, mins, priorHrs, hum) {
+    // Ideal band: 45–65°F — no penalty. Cold penalty below 45°F.
+    // Heat penalty starts at 65°F (Ely et al. 2007 fitted to AG athletes).
+    const idealLo = 45, idealHi = 65;
+    if (tF <= idealLo) {
+      const cold = idealLo - tF;
+      return cold <= 10 ? -cold*0.001 : -(cold-10)*0.003 - 0.01;
+    }
+    if (tF <= idealHi) return 0;
+    const excess     = tF - idealHi;
+    const base       = (excess/10)*0.04 + Math.pow(excess/10, 1.6)*0.012;
+    const humFactor  = 1 + Math.max(0,(hum-40)/100)*0.8;
+    const durFactor  = Math.sqrt(Math.min(mins, 240) / 240);
+    const fatigue    = 1 + priorHrs * 0.04;
+    return base * humFactor * durFactor * fatigue;
+  }
+
+  // ── SWIM: chop from heat? No. Heat has no direct swim pace effect. ────────
+  // Swim time unchanged — water temp is separate from air temp.
+  const swimPenalty = 0;
+
+  // ── BIKE: physiological heat penalty ────────────────────────────────────
+  // Hot air is slightly less dense (faster) but heat elevates core temp,
+  // increases cardiovascular strain, and forces power reduction.
+  // Net effect is a small time loss. Research (Tatterson et al. 2000,
+  // Périard et al. 2011): ~3–8% power output reduction in hot conditions.
+  // We apply a time penalty equivalent to ~3% power loss at bike temp.
+  // Below 68°F: no penalty. Above 68°F: scales to ~5% at 95°F.
+  function bikePenaltyPct(tF, hum) {
+    if (tF <= 68) return 0;
+    const excess = tF - 68;
+    const base = (excess / 27) * 0.05; // 5% at 95°F
+    const humFactor = 1 + Math.max(0,(hum-50)/100)*0.4;
+    return Math.min(base * humFactor, 0.10); // cap at 10%
+  }
+  const bikePenalty = bikePenaltyPct(bikeTempF, humidity);
+
+  // Run penalty
+  const runPenalty = heatPenaltyPct(runTempF, runHrs*60, priorRunHrs, humidity);
+
+  // ── BASE PACES ──────────────────────────────────────────────────────────
+  const cssEl = wxCssEl;
+  const ftpEl = wxFtpEl;
+  const runEl = wxRunEl;
+  const ftp   = wxFtpVal;
+
+  // Run base pace: use the race-specific pace (same logic as pace calculator),
+  // NOT raw threshold. Threshold is only the reference; race pace is already
+  // slower for 70.3/IM. Heat penalty is then applied on top of that race pace.
+  let basePacePerKm=null, adjPacePerKm=null;
+  if (runEl.value) {
+    const p = parseMmSs(runEl.value);
+    if (p) {
+      const thresholdPerKm = unit==='imperial' ? p/1.60934 : p;
+      // runPct mirrors RACES[key].runPct midpoint from the pace calculator
+      // (mid-slider = intermediate athlete)
+      const runPctMid = {sprint:1.095, olympic:1.03, '703':0.945, ironman:0.865}[wxRaceKey];
+      basePacePerKm = thresholdPerKm / runPctMid;  // race pace < threshold for most distances
+      adjPacePerKm  = basePacePerKm * (1 + runPenalty);
+    }
+  }
+
+  let baseBikeTime=null, adjBikeTime=null, baseBikeKph=null, adjBikeKph=null;
+  if (ftp) {
+    const IF = {sprint:0.95,olympic:0.86,'703':0.80,ironman:0.70}[wxRaceKey];
+    const watts = ftp * IF;
+    baseBikeKph  = wattsToKph(watts, CdA);
+    // Apply heat penalty as effective speed reduction
+    adjBikeKph   = baseBikeKph * (1 - bikePenalty);
+    baseBikeTime = (r.bikeKm / baseBikeKph) * 3600;
+    adjBikeTime  = (r.bikeKm / adjBikeKph)  * 3600;
+  }
+
+  let baseSwimTime=null, adjSwimTime=null;
+  if (cssEl.value) {
+    const css = parseMmSs(cssEl.value);
+    if (css) {
+      const IF_swim = {sprint:0.97,olympic:0.91,'703':0.85,ironman:0.81}[wxRaceKey];
+      baseSwimTime = (r.swimM/100) * (css/IF_swim);
+      adjSwimTime  = baseSwimTime; // no heat effect on swim pace
+    }
+  }
+
+  // ── OUTPUT ──────────────────────────────────────────────────────────────
+  const pu = unit==='imperial';
+  const rows = [];
+
+  if (baseSwimTime) {
+    rows.push({
+      label:'Swim', dist: pu?Math.round(r.swimM*1.094)+'yd':r.swimM+'m',
+      segTemp: Math.round(swimTempF), base: formatMmSs(baseSwimTime),
+      adj: formatMmSs(adjSwimTime), diff: 0,
+      note: 'Water temp unaffected by air temp — no adjustment',
+    });
+  }
+  if (baseBikeTime && adjBikeTime) {
+    const diff = adjBikeTime - baseBikeTime;
+    const adjSD  = pu?(adjBikeKph*0.6214).toFixed(1)+' mph':adjBikeKph.toFixed(1)+' kph';
+    const baseSD = pu?(baseBikeKph*0.6214).toFixed(1)+' mph':baseBikeKph.toFixed(1)+' kph';
+    const penPct = Math.round(bikePenalty*100);
+    rows.push({
+      label:'Bike', dist: pu?(r.bikeKm*0.6214).toFixed(0)+'mi':r.bikeKm+'km',
+      segTemp: Math.round(bikeTempF), base: formatHhMmSs(baseBikeTime),
+      adj: formatHhMmSs(adjBikeTime), diff,
+      note: penPct>0 ? `${penPct}% heat penalty · ${baseSD} → ${adjSD}` : `${baseSD} — no heat penalty`,
+    });
+  }
+  if (basePacePerKm && adjPacePerKm) {
+    const baseRunTime = r.runKm * basePacePerKm;
+    const adjRunTime  = r.runKm * adjPacePerKm;
+    const diff = adjRunTime - baseRunTime;
+    const adjPD  = pu?formatMmSs(adjPacePerKm*1.60934) :formatMmSs(adjPacePerKm);
+    const basePD = pu?formatMmSs(basePacePerKm*1.60934):formatMmSs(basePacePerKm);
+    const pctSlower = Math.round(runPenalty*100);
+    rows.push({
+      label:'Run', dist: pu?(r.runKm*0.6214).toFixed(1)+'mi':r.runKm+'km',
+      segTemp: Math.round(runTempF), startTemp: Math.round(runStartTempF),
+      base: formatHhMmSs(baseRunTime), adj: formatHhMmSs(adjRunTime), diff,
+      note: `${pctSlower>0?pctSlower+'% heat penalty · ':''}${basePD} → ${adjPD} ${pu?'/mi':'/km'}`,
+    });
+  }
+
+  if (!rows.length) { document.getElementById('wxOutput').style.display='none'; return; }
+
+  const totalDiff = rows.reduce((s,r)=>s+r.diff, 0);
+
+  const rowsHtml = rows.map(row => {
+    const tempColor = row.segTemp>82?'var(--red)':row.segTemp>70?'#b07020':'var(--blue)';
+    const tempLabel = row.label==='Run' && row.startTemp
+      ? `~${row.startTemp}°${pu?'F':'C'} at run start · weighted avg ${row.segTemp}°${pu?'F':'C'}`
+      : `~${row.segTemp}°${pu?'F':'C'} during ${row.label.toLowerCase()}`;
+    const diffLabel = row.diff <= 0 ? '<span style="color:var(--subtle)">No adjustment</span>'
+      : `<div class="wi-adj slow">+${fmtSaving(row.diff)} slower</div>`;
+    return `
+    <div class="weather-impact-row">
+      <div>
+        <div style="font-size:14px;font-weight:600;color:var(--text)">${row.label} <span style="font-weight:400;font-size:12px;color:var(--muted)">${row.dist}</span></div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">${row.note}</div>
+        <div style="margin-top:4px">
+          <span style="font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;color:${tempColor}">${tempLabel}</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">Baseline: ${row.base}</div>
+      </div>
+      <div style="text-align:right;min-width:100px">
+        ${diffLabel}
+        <div style="font-size:12px;color:var(--muted);margin-top:3px">Adj: ${row.adj}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Banner
+  let bannerCls, bannerMsg;
+  const runPenPct = Math.round(runPenalty*100);
+  const runStartDisp = `${Math.floor(runStartH)%12||12}:${String(Math.round((runStartH%1)*60)).padStart(2,'0')}${runStartH<12?'am':'pm'}`;
+  if (runTempF >= 45 && runTempF <= 67 && humidity < 65) {
+    bannerCls='ideal';
+    bannerMsg=`Near-ideal run conditions — weighted avg ~${Math.round(runTempF)}°F. Race to your targets.`;
+  } else if (runTempF > 82 || (runTempF > 75 && humidity > 80)) {
+    bannerCls='hot';
+    bannerMsg=`Significant heat stress — run starts ~${runStartDisp} at ${Math.round(runStartTempF)}°F (weighted avg ${Math.round(runTempF)}°F after ${Math.round(priorRunHrs*10)/10}h of racing). Model shows ${runPenPct}% run pace penalty. Start conservatively and prioritise hydration.`;
+  } else if (runTempF > 65) {
+    bannerCls='hot';
+    bannerMsg=`Warm conditions — run starts ~${runStartDisp} at ${Math.round(runStartTempF)}°F. Expect ~${runPenPct}% pace penalty. ${wxRaceKey==='ironman'||wxRaceKey==='703'?'Heat stress compounds with fatigue on long course.':'Short duration limits the impact.'}`;
+  } else {
+    bannerCls='cold';
+    bannerMsg=`Cool conditions — run starts ~${runStartDisp} at ${Math.round(runStartTempF)}°F. Minimal heat adjustment. Warm up thoroughly before the swim.`;
+  }
+
+  document.getElementById('wxBanner').className='weather-banner '+bannerCls;
+  document.getElementById('wxBanner').textContent=bannerMsg;
+  document.getElementById('wxRows').innerHTML=rowsHtml;
+
+  const totalLabel = Math.abs(totalDiff)<30 ? 'Minimal overall impact' :
+    `+${fmtSaving(totalDiff)} added to total race time`;
+  document.getElementById('wxCitation').innerHTML=`<b>Total impact:</b> ${totalLabel}. Temp curve: ${Math.round(tMinF)}°F at 6am → ${Math.round(tMaxF)}°F at 3pm (Parton &amp; Logan 1981). ${usingActual?'Run start derived from your CSS/FTP inputs.':'Run start estimated from typical AG splits — enter CSS and FTP for a precise time.'} Bike penalty: Tatterson et al. (2000), Périard et al. (2011) — ~5% power reduction at 95°F. Run penalty: Ely et al. (2007), duration-scaled and fatigue-amplified.`;
+
+  document.getElementById('wxOutput').style.display='block';
+}
+
+// ─── INIT UPGRADES ────────────────────────────────────────────────────────────
+renderGains();
+buildShoePickers();
+calcShoeSaving();
+
+</script>
+</body>
+</html>
